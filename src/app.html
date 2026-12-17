@@ -777,6 +777,8 @@ function route(){
   if (app.getAttribute('data-static') === '1') {
     view = app.getAttribute('data-view') || 'static';
     restoreSeasonState();
+    var om = document.querySelectorAll('.omslag-art[data-motif]');
+    for (var oi = 0; oi < om.length; oi++) { var d = om[oi].dataset; om[oi].innerHTML = art({motif: d.motif, tone: d.tone, light: !!d.light, n: 1}); }
     var sec0 = (path.match(/\/(series|over|nieuwsbrief)\/$/) || [])[1], el0 = sec0 && document.getElementById(sec0);
     if (el0) requestAnimationFrame(function(){ el0.scrollIntoView({ block:'start' }); });
     document.querySelectorAll('.nav a').forEach(function(a){ a.setAttribute('aria-current', path.indexOf(a.getAttribute('href')) === 0 && a.getAttribute('href') !== '/' ? 'true' : 'false'); });

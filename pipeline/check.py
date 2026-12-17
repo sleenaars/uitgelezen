@@ -14,7 +14,8 @@ tegen live bronnen; dit script bewaakt de harde regels):
   - lengte 900–2.600 woorden; gemiddelde zinslengte ≤ 22 woorden
   - ≥ 3 interne links naar bestaande pagina's; ≥ 2 externe bronnen met datum
   - cijfers in de tekst → er moeten bronnen met datum zijn
-  - auteursrecht: geen citaten, geen beeld van buiten de site, alleen eigen foto's
+  - auteursrecht: geen citaten, geen beeld van buiten de site; grafieken, tabellen en omslagen alleen zelfgemaakt
+  - boek: compliment verplicht; cijfers: waarom-intro verplicht; grafiekblokken geldig met bron
   - elk cijfer in de tekst heeft een claim met bron (de bronnencheck controleert die live)
   - boekartikelen: boekgegevens compleet
   - geen kannibalisatie: geen ander artikel met hetzelfde zoekwoord of bijna dezelfde titel
@@ -183,6 +184,26 @@ def check(path: Path, others: list[Path], paths: set[str]):
     if missing:
         errs.append(f"{len(missing)} cijfer(s) zonder claim met bron: {', '.join(dict.fromkeys(missing[:8]))}"
                     + (" …" if len(missing) > 8 else "") + " (voeg claims toe in de frontmatter)")
+    # eigen grafieken/tabellen
+    for blok in re.findall(r"^```grafiek\s*\n(.*?)\n```", body, re.S | re.M):
+        try:
+            g = yaml.safe_load(blok) or {}
+        except Exception:  # noqa: BLE001
+            errs.append("grafiek-blok is geen geldige YAML")
+            continue
+        n_src = len(meta.get("sources") or [])
+        if not g.get("titel"):
+            errs.append("grafiek mist een titel")
+        if not (isinstance(g.get("bron"), int) and 1 <= g["bron"] <= n_src):
+            errs.append(f"grafiek '{g.get('titel', '?')}': bron moet een nummer uit sources zijn")
+        if g.get("type", "staaf") in ("staaf", "lijn") and len(g.get("labels") or []) != len(g.get("waarden") or [1]):
+            errs.append(f"grafiek '{g.get('titel', '?')}': labels en waarden moeten even lang zijn")
+        if g.get("type") == "tabel" and not g.get("rijen"):
+            errs.append(f"tabel '{g.get('titel', '?')}' heeft geen rijen")
+    if meta["type"] == "boek" and len(str(meta.get("compliment", "")).split()) < 12:
+        errs.append("boekartikel mist 'compliment': 1-2 zinnen over waarom het boek de moeite waard is (bijv. wat het eerlijk of verrassend maakt)")
+    if meta["type"] == "cijfers" and len(str(meta.get("waarom", "")).split()) < 12:
+        errs.append("cijferartikel mist 'waarom': 1-2 zinnen over waarom dit onderwerp nu speelt of ertoe doet")
     if meta["type"] == "boek":
         b = meta.get("book") or {}
         if not (b.get("title") and b.get("author") and b.get("year")):

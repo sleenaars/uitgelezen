@@ -34,3 +34,42 @@
 .thema-empty{color:var(--ink-3);padding:24px 0}
 @media (max-width:760px){.uitleg-head h1{font-size:34px}.uitleg-body{font-size:18px}}
 .uitleg-body > p:first-child{font-size:21px;line-height:1.6;color:var(--ink-2)}
+/* auteur */
+.byline{display:flex;align-items:center;gap:9px;margin:2px 0 0;font-family:var(--sans,inherit);font-size:13.5px;color:var(--ink-2,#5a5047)}
+.byline img,.byline-init{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #fcf5db,0 0 0 3px rgba(43,33,25,.15)}
+.byline-init{display:inline-grid;place-items:center;background:#2b2119;color:#fcf5db;font-family:var(--serif);font-size:14px}
+.byline a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(138,95,18,.4)}
+/* eigen boekomslag */
+.uitleg-head.heeft-omslag{flex-direction:row;align-items:flex-end;gap:26px}
+.uitleg-head.heeft-omslag>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.omslag{position:relative;flex:none;width:132px;aspect-ratio:2/3;background:var(--omslag,#6b5f52);border-radius:3px 6px 6px 3px;overflow:hidden;
+  box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 10px 24px -10px rgba(43,33,25,.55);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 11px;color:#fcf5db}
+.omslag-art{position:absolute;inset:0 0 46% 0;opacity:.9;border-bottom:1px solid rgba(214,152,42,.5)}
+.omslag-art svg{width:100%;height:100%}
+.omslag-titel{position:relative;font-family:var(--serif);font-weight:600;font-size:15px;line-height:1.15}
+.omslag-auteur{position:relative;margin-top:5px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#d6982a}
+@media (max-width:640px){.uitleg-head.heeft-omslag{flex-direction:column;align-items:flex-start;gap:16px}.omslag{width:96px;padding:8px}.omslag-titel{font-size:12.5px}.omslag-auteur{font-size:8.5px}}
+/* waarom / compliment */
+.uitleg-waarom{margin:6px 0 22px;padding:14px 18px;background:#f4ecd0;border-radius:6px;font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink)}
+.uitleg-waarom span,.uitleg-pluim span{display:block;margin-bottom:4px;font-family:var(--sans,inherit);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a5f12;font-weight:600}
+.uitleg-pluim{margin:6px 0 26px;padding:16px 20px;border-left:3px solid #d6982a;background:#fbf3da;border-radius:0 6px 6px 0}
+.uitleg-pluim p{margin:0;font-family:var(--serif);font-size:18.5px;line-height:1.55;font-style:italic;color:var(--ink)}
+/* eigen grafieken en tabellen */
+.grafiek{margin:28px 0;padding:18px 18px 14px;background:#fbf6e4;border:1px solid rgba(43,33,25,.1);border-radius:8px;font-family:var(--sans,inherit)}
+.grafiek figcaption{display:flex;flex-direction:column;gap:3px;margin-top:12px;font-size:13px;color:#6b6157}
+.grafiek figcaption strong{order:-1;font-family:var(--serif);font-size:17px;color:var(--ink);font-weight:600}
+.grafiek figcaption a{color:#8a5f12}
+.grafiek svg{width:100%;height:auto;display:block}
+.g-as{stroke:rgba(43,33,25,.25);stroke-width:1}.g-lijn{fill:none;stroke:#2b2119;stroke-width:2.5;stroke-linejoin:round}
+.g-vlak{fill:rgba(214,152,42,.16)}.g-punt{fill:#d6982a;stroke:#2b2119;stroke-width:1.2}
+.g-label{font-size:12px;fill:#6b6157}.g-waarde{font-size:14px;font-weight:600;fill:#2b2119}
+.g-staaf{display:grid;gap:9px}
+.g-rij{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.g-naam{color:var(--ink)}.g-balk{height:14px;background:rgba(43,33,25,.06);border-radius:2px}
+.g-balk i{display:block;height:100%;background:#2b2119;border-radius:2px}
+.g-rij:first-child .g-balk i{background:#d6982a}
+.g-getal{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.grafiek-tabel{overflow-x:auto}
+.grafiek table,.uitleg-body table{width:100%;border-collapse:collapse;font-family:var(--sans,inherit);font-size:14.5px}
+.grafiek th,.uitleg-body th{text-align:left;padding:8px 10px;border-bottom:2px solid #2b2119;font-weight:600}
+.grafiek td,.uitleg-body td{padding:8px 10px;border-bottom:1px solid rgba(43,33,25,.12);font-variant-numeric:tabular-nums}

@@ -153,6 +153,30 @@ def check_claims(path: Path) -> tuple[list[str], list[str]]:
         else:
             oks.append(f"{tag}: klopt met {url}")
 
+    # eigen grafieken/tabellen: elk getal moet in de bron staan
+    for blok in re.findall(r"^```grafiek\s*\n(.*?)\n```", body, re.S | re.M):
+        try:
+            g = yaml.safe_load(blok) or {}
+        except Exception:  # noqa: BLE001
+            continue
+        tag = f"grafiek '{g.get('titel', '?')}'"
+        b = g.get("bron")
+        if not (isinstance(b, int) and 1 <= b <= len(sources)):
+            errs.append(f"{tag}: geen geldige bron")
+            continue
+        url = sources[b - 1].get("url", "")
+        try:
+            have = numbers_in(page_text(url))
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{tag}: bron onbereikbaar ({url}): {e.__class__.__name__}")
+            continue
+        vals = list(g.get("waarden") or []) + [c for r in (g.get("rijen") or []) for c in r[1:]]
+        mis = [v for v in vals if isinstance(v, (int, float)) and not any(same(float(v), h) for h in have)]
+        if mis:
+            errs.append(f"{tag}: CIJFER(S) NIET IN BRON: {', '.join(f'{v:g}' for v in mis[:8])} ({url})")
+        else:
+            oks.append(f"{tag}: alle {len(vals)} waarden gevonden in {url}")
+
     # letterlijke overname uit bronnen (auteursrecht)
     words = re.findall(r"[a-zà-ÿ0-9']+", text)
     grams = {" ".join(words[i:i + 12]) for i in range(max(0, len(words) - 11))}

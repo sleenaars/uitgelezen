@@ -22,15 +22,33 @@
 - Zet alle gebruikte bronnen in `sources` (titel, uitgever, url, datum).
 
 ## Auteursrecht (geen claims, geen licentiekosten)
-- **Alles in eigen woorden.** Geen citaten uit boeken, artikelen of rapporten: ook niet kort, ook niet met bronvermelding. Feiten en cijfers zijn vrij; de formulering van een ander niet.
-- **Nooit meer dan een paar woorden achter elkaar overnemen** uit een bron. De bronnencheck keurt 12 of meer overgenomen woorden automatisch af.
-- **Geen beeld van anderen:** geen foto's, boekomslagen, grafieken, screenshots, logo's of illustraties van internet, ook niet "rechtenvrij" of met bronvermelding. Elk artikel krijgt automatisch een eigen deelafbeelding in de huisstijl van de site. Een foto mag alleen als Sander hem zelf heeft gemaakt en in `/assets/img/eigen/` heeft gezet.
-- **Grafieken en tabellen:** maak ze zelf, met de cijfers uit de bron, als Markdown-tabel. Nooit een grafiek overnemen.
-- **Boeken:** geen samenvatting die het boek vervangt (geen hoofdstuk-voor-hoofdstuk naverteling). Geef de kernideeën in eigen woorden, eigen analyse, kritiek en de vertaling naar Nederland. Vul `book` in (titel, auteur, jaar; isbn als bekend).
-- Noem bij boeken en onderzoek altijd de maker (auteur, instituut) en link naar de bron.
+- **Alles in eigen woorden.** Geen citaten uit boeken, artikelen of rapporten, ook niet kort. Feiten en cijfers zijn vrij; de formulering van een ander niet. De bronnencheck keurt 12+ overgenomen woorden af.
+- **Beeld: alleen zelfgemaakt, in de stijl van de site.** Nooit foto's, omslagen, grafieken of screenshots van anderen.
+  - **Grafieken en tabellen** maak je zelf met een `grafiek`-blok (zie hieronder). De site tekent ze in huisstijl, met bronvermelding. Elk getal erin wordt tegen de bron gecontroleerd.
+  - **Boekomslag:** boekartikelen krijgen automatisch een eigen omslag in huisstijl (titel, auteur, artwork). Gebruik nooit de echte cover.
+  - Foto's alleen van Sander zelf, in `/assets/img/eigen/`.
+- **Boeken:** geen hoofdstuk-voor-hoofdstuk naverteling. Kernideeën in eigen woorden, eigen analyse en de vertaling naar Nederland. Noem altijd auteur en bron.
+
+## Compliment en waarom-intro
+- **Elk boekartikel** krijgt in de frontmatter een `compliment`: 1-2 zinnen, als een korte, positieve recensie. Benoem wat het boek bijzonder of eerlijk maakt, concreet en specifiek. Voorbeeld voor *Abundance*: "Klein en Thompson schrijven vanuit links, maar zijn het scherpst over hun eigen kamp: zelden lees je zulke eerlijke kritiek op het eigen hachje." Geen holle superlatieven ("meesterwerk", "must-read").
+- **Elk cijferartikel** krijgt een `waarom`: 1-2 zinnen over waarom dit onderwerp nu speelt of ertoe doet (aanleiding, wie het raakt). Daarna volgt het antwoord met de cijfers.
+
+## Grafiek- en tabelblok
+Zet in de tekst:
+
+```grafiek
+titel: Woningtekort in Nederland
+type: lijn            # staaf | lijn | tabel
+eenheid: ""           # bijv. "%" of " mln"
+labels: [2020, 2021, 2022, 2023, 2024]
+waarden: [331000, 279000, 315000, 390000, 401000]
+bron: 1               # nummer in sources
+```
+
+Voor een tabel: `type: tabel`, `kolommen: [...]` en `rijen: [[label, getal, getal], ...]`. Getallen in een blok hoeven geen `claims`-regel; ze worden direct tegen de bron gecontroleerd.
 
 ## Geld en gezondheid (YMYL)
-- Pijlers `geld` en `mentaal-welzijn`: voorzichtig formuleren, extra (officiële) bronnen, geen persoonlijk advies. De disclaimer wordt automatisch toegevoegd.
+- Pijlers `geld-economie` en `mentale-gezondheid`: voorzichtig formuleren, extra (officiële) bronnen, geen persoonlijk advies. De disclaimer wordt automatisch toegevoegd.
 - Nooit: beleggingsadvies voor specifieke producten, doseringen, diagnoses.
 
 ## SEO/GEO
@@ -47,7 +65,7 @@ seo_title: "Zoekwoord vooraan, max 60 tekens"
 description: "120–160 tekens met het antwoord in het kort."
 slug: kort-met-streepjes
 type: boek            # boek | thema | cijfers
-pillar: samenleving   # samenleving | mentaal-welzijn | geld | technologie-ai | werk-gewoontes
+pillar: samenleving   # samenleving | mentale-gezondheid | geld-economie | technologie-ai | productiviteit-gewoontes
 date: 2027-01-04
 keyword: hoofdzoekwoord
 book: {title: ..., author: ..., year: ...}   # alleen bij boeken
@@ -56,6 +74,8 @@ faq:
   - {q: "Vraag?", a: "Kort antwoord."}
 sources:
   - {title: "...", publisher: CBS, url: "https://...", date: "2026-11-01"}
+compliment: "..."             # boek: 1-2 zinnen positieve recensie (verplicht)
+waarom: "..."                 # cijfers: 1-2 zinnen waarom dit speelt (verplicht)
 claims:                       # één regel per cijfer in de tekst (wordt niet gepubliceerd)
   - zin: "De zin precies zoals in de tekst, met het cijfer."
     cijfer: "396.000"

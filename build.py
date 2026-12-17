@@ -41,7 +41,7 @@ SEASONS = json.loads((ROOT / "content/seasons.json").read_text(encoding="utf-8")
 BASE = SITE["url"].rstrip("/")
 PILLARS = {p["slug"]: p for p in SITE["pillars"]}
 TYPES = SITE["types"]
-YMYL_PILLARS = {"geld", "mentaal-welzijn"}
+YMYL_PILLARS = {"geld-economie", "mentale-gezondheid"}
 
 esc = lambda s: html.escape(str(s or ""), quote=True)
 
@@ -195,10 +195,10 @@ def prerender(routes):
 # ---------------------------------------------------------------- deelafbeeldingen
 PILLAR_ART = {  # standaardbeeld per pijler; per artikel te overschrijven met `beeld:` in de frontmatter
     "samenleving": {"motif": "fire", "tone": "#6b5f52"},
-    "mentaal-welzijn": {"motif": "compass", "tone": "#7a6450"},
-    "geld": {"motif": "blocks", "tone": "#a8987d", "light": True},
+    "mentale-gezondheid": {"motif": "compass", "tone": "#7a6450"},
+    "geld-economie": {"motif": "blocks", "tone": "#a8987d", "light": True},
     "technologie-ai": {"motif": "eye", "tone": "#3f4a41"},
-    "werk-gewoontes": {"motif": "habits", "tone": "#566256"},
+    "productiviteit-gewoontes": {"motif": "habits", "tone": "#566256"},
 }
 OG_JOBS: list[dict] = []
 
@@ -300,8 +300,84 @@ def article_card(a):
             f'<p class="uitleg-date">{fmt_date(a["date"])} · {reading_time(a["body_md"])} min lezen</p></a></li>')
 
 
+GRAFIEK_RE = re.compile(r"^```grafiek\s*\n(.*?)\n```\s*$", re.S | re.M)
+
+
+def fmt_num(v):
+    if isinstance(v, (int, float)):
+        s = f"{v:,.{0 if float(v).is_integer() else 1}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        return s
+    return esc(str(v))
+
+
+def render_grafiek(spec, sources):
+    """Eigen grafiek of tabel in huisstijl (inline SVG/HTML, geen beeld van derden)."""
+    kind = spec.get("type", "staaf")
+    unit = spec.get("eenheid", "")
+    src = ""
+    if isinstance(spec.get("bron"), int) and 1 <= spec["bron"] <= len(sources):
+        s = sources[spec["bron"] - 1]
+        src = f'Bron: <a href="{esc(s["url"])}" rel="noopener">{esc(s.get("publisher") or s["title"])}</a>' + (f', {esc(str(s["date"]))}' if s.get("date") else "")
+    cap = (f'<figcaption><strong>{esc(spec.get("titel", ""))}</strong>'
+           f'<span>{src}{" · " if src else ""}bewerking Uitgelezen</span></figcaption>')
+    if kind == "tabel":
+        cols = spec.get("kolommen", [])
+        rows = spec.get("rijen", [])
+        inner = ('<div class="grafiek-tabel"><table><thead><tr>' + "".join(f"<th>{esc(str(c))}</th>" for c in cols) + "</tr></thead><tbody>" +
+                 "".join("<tr>" + "".join(f"<td>{fmt_num(c)}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+        return f'<figure class="grafiek">{inner}{cap}</figure>'
+    labels, vals = spec.get("labels", []), [float(v) for v in spec.get("waarden", [])]
+    hi = max(vals + [0]) or 1
+    if kind == "lijn":
+        W, H, L, R, T, B = 640, 300, 16, 16, 28, 40
+        n = max(len(vals) - 1, 1)
+        lo = min(0, min(vals + [0]))
+        xs = [L + i * (W - L - R) / n for i in range(len(vals))]
+        ys = [T + (H - T - B) * (1 - (v - lo) / ((hi - lo) or 1)) for v in vals]
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+        area = f"{L},{H - B} " + pts + f" {xs[-1]:.1f},{H - B}" if xs else ""
+        step = max(1, len(labels) // 6)
+        svg = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(spec.get("titel", ""))}">'
+               f'<line x1="{L}" y1="{H - B}" x2="{W - R}" y2="{H - B}" class="g-as"/>'
+               f'<polygon points="{area}" class="g-vlak"/><polyline points="{pts}" class="g-lijn"/>' +
+               "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" class="g-punt"/>' for x, y in zip(xs, ys)) +
+               "".join(f'<text x="{xs[i]:.1f}" y="{H - B + 22}" text-anchor="middle" class="g-label">{esc(str(labels[i]))}</text>'
+                       for i in range(0, len(labels), step) if i < len(xs)) +
+               (f'<text x="{xs[-1]:.1f}" y="{ys[-1] - 10:.1f}" text-anchor="end" class="g-waarde">{fmt_num(vals[-1])}{esc(unit)}</text>' if xs else "") +
+               "</svg>")
+        return f'<figure class="grafiek">{svg}{cap}</figure>'
+    bars = "".join(f'<div class="g-rij"><span class="g-naam">{esc(str(l))}</span><span class="g-balk"><i style="width:{max(v / hi * 100, 1.5):.1f}%"></i></span>'
+                   f'<span class="g-getal">{fmt_num(v)}{esc(unit)}</span></div>' for l, v in zip(labels, vals))
+    return f'<figure class="grafiek"><div class="g-staaf" role="img" aria-label="{esc(spec.get("titel", ""))}">{bars}</div>{cap}</figure>'
+
+
+def render_omslag(a):
+    """Eigen boekomslag in huisstijl: typografisch, met het artwork van de pijler (geen echte cover)."""
+    b = a.get("book") or {}
+    art = PILLAR_ART.get(a["pillar"], {})
+    return (f'<div class="omslag" aria-hidden="true" style="--omslag:{art.get("tone", "#6b5f52")}">'
+            f'<span class="omslag-art" data-motif="{art.get("motif", "fire")}" data-tone="{art.get("tone", "#6b5f52")}"'
+            f'{" data-light=\"1\"" if art.get("light") else ""}></span>'
+            f'<span class="omslag-titel">{esc(b.get("title", ""))}</span>'
+            f'<span class="omslag-auteur">{esc(b.get("author", ""))}</span></div>')
+
+
+def byline():
+    au = SITE.get("author") or {}
+    naam = au.get("kort") or au.get("name")
+    if not naam:
+        return ""
+    foto = au.get("foto", "")
+    img = (f'<img src="{esc(foto)}" alt="" width="36" height="36" loading="lazy">'
+           if foto and (ROOT / foto.lstrip("/")).exists() else f'<span class="byline-init">{esc(naam[0])}</span>')
+    link = au.get("url") or "/over/"
+    return f'<p class="byline">{img}<span>Door <a href="{esc(link)}">{esc(naam)}</a></span></p>'
+
+
 def render_article(a, all_articles, episodes_by_pillar, chrome):
-    body = markdown.markdown(a["body_md"], extensions=["extra", "sane_lists", "toc"])
+    src_list = a.get("sources") or []
+    md_src = GRAFIEK_RE.sub(lambda m: "\n" + render_grafiek(yaml.safe_load(m.group(1)) or {}, src_list) + "\n", a["body_md"])
+    body = markdown.markdown(md_src, extensions=["extra", "sane_lists", "toc"])
     path = f"/uitgelegd/{a['slug']}/"
     pillar = PILLARS[a["pillar"]]
     parts = [f'<article class="wrap uitleg">',
@@ -311,15 +387,23 @@ def render_article(a, all_articles, episodes_by_pillar, chrome):
              f'<span class="sep"></span><span>{esc(pillar["name"])}</span></p>',
              f'<h1>{esc(a["title"])}</h1>',
              f'<p class="uitleg-date">{fmt_date(a["date"])}' + (f' · bijgewerkt {fmt_date(a["updated"])}' if a.get("updated") else "") +
-             f' · {reading_time(a["body_md"])} min lezen</p></header>']
+             f' · {reading_time(a["body_md"])} min lezen</p>' + byline() + '</header>']
+    if a["type"] == "boek" and a.get("book"):
+        hi = next(i for i, s in enumerate(parts) if '<header class="uitleg-head">' in s)
+        parts[hi] = parts[hi].replace('<header class="uitleg-head">', '<header class="uitleg-head heeft-omslag">' + render_omslag(a) + '<div>')
+        parts[-1] = parts[-1].replace('</header>', '</div></header>')
+    if a.get("waarom"):
+        parts.append(f'<p class="uitleg-waarom"><span>Waarom dit ertoe doet</span>{esc(a["waarom"])}</p>')
     if a.get("video"):
         parts.append(f'<div class="season-video uitleg-video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(a["video"])}?rel=0" '
                      f'title="{esc(a["title"])}" loading="lazy" allowfullscreen></iframe></div>')
+    if a.get("compliment"):
+        parts.append(f'<aside class="uitleg-pluim"><span>Waarom dit boek de moeite waard is</span><p>{esc(a["compliment"])}</p></aside>')
     parts.append(f'<div class="uitleg-body">{body}</div>')
     if a["pillar"] in YMYL_PILLARS or a.get("ymyl"):
         parts.append('<aside class="uitleg-note"><strong>Let op:</strong> dit artikel is algemene uitleg en geen persoonlijk '
                      + ('financieel advies. Twijfel je over je eigen situatie? Vraag een onafhankelijk adviseur.'
-                        if a["pillar"] == "geld" else
+                        if a["pillar"] == "geld-economie" else
                         'medisch of psychologisch advies. Heb je klachten? Praat met je huisarts of een psycholoog. '
                         'Denk je aan zelfdoding? Bel 113 of 0800-0113 (gratis).') + '</aside>')
     if a.get("faq"):
@@ -492,6 +576,13 @@ def main():
     (OUT / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
     render_og(pre_dir)
     shutil.rmtree(pre_dir, ignore_errors=True)
+    for oud, nieuw in (SITE.get("oude_themas") or {}).items():
+        d = OUT / "thema" / oud
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(
+            f'<!doctype html><meta charset="utf-8"><title>Verhuisd</title><link rel="canonical" href="{BASE}/thema/{nieuw}/">'
+            f'<meta http-equiv="refresh" content="0; url=/thema/{nieuw}/"><meta name="robots" content="noindex">'
+            f'<a href="/thema/{nieuw}/">Deze pagina is verhuisd</a>', encoding="utf-8")
     print(f"Klaar: {len(SITEMAP)} pagina's in de sitemap, {len(arts)} artikelen gepubliceerd (peildatum {TODAY}).")
 
 

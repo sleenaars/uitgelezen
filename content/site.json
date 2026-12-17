@@ -6,10 +6,12 @@
   "sameAs": [],
   "_sameAs_uitleg": "Vul hier de volledige URL's in van je YouTube-kanaal en andere profielen (Instagram, LinkedIn, TikTok). Belangrijk voor het merk 'Uitgelezen'.",
   "author": {
-    "name": "",
-    "url": ""
+    "name": "Sander Leenaars",
+    "kort": "Sander",
+    "foto": "/assets/img/sander.jpg",
+    "url": "https://uit-gelezen.nl/over/"
   },
-  "_author_uitleg": "Naam van de auteur (jij) voor Person-schema. Leeg = Uitgelezen als auteur.",
+  "_author_uitleg": "name = naam in het schema voor zoekmachines; kort = naam onder elke blog; foto = kleine ronde foto (zonder foto: initiaal).",
   "pillars": [
     {
       "slug": "samenleving",
@@ -17,14 +19,14 @@
       "intro": "Wonen, zorg, migratie, polarisatie en onderwijs: de grote Nederlandse vraagstukken, uitgelegd met de beste boeken erover."
     },
     {
-      "slug": "mentaal-welzijn",
-      "name": "Mentaal welzijn",
+      "slug": "mentale-gezondheid",
+      "name": "Mentale gezondheid",
       "intro": "Burn-out, stress, eenzaamheid en schermtijd: wat de beste boeken zeggen over hoe je je beter voelt, vertaald naar het leven in Nederland."
     },
     {
-      "slug": "geld",
-      "name": "Geld & financiën",
-      "intro": "Beleggen, sparen, FIRE, hypotheek en pensioen: helder uitgelegd, nuchter en zonder hype."
+      "slug": "geld-economie",
+      "name": "Geld & economie",
+      "intro": "Beleggen, sparen, FIRE, wonen, pensioen en hoe de economie werkt: helder uitgelegd, nuchter en zonder hype."
     },
     {
       "slug": "technologie-ai",
@@ -32,8 +34,8 @@
       "intro": "AI, sociale media en de manosfeer: hoe technologie ons denken en samenleven verandert."
     },
     {
-      "slug": "werk-gewoontes",
-      "name": "Werk & gewoontes",
+      "slug": "productiviteit-gewoontes",
+      "name": "Productiviteit & gewoontes",
       "intro": "Productiviteit, gewoontes, tijd en zingeving in je werk: wat echt werkt, volgens de beste boeken."
     }
   ],
@@ -41,5 +43,10 @@
     "boek": "Boek uitgelegd",
     "thema": "Thema uitgelegd",
     "cijfers": "Cijfers uitgelegd"
+  },
+  "oude_themas": {
+    "geld": "geld-economie",
+    "mentaal-welzijn": "mentale-gezondheid",
+    "werk-gewoontes": "productiviteit-gewoontes"
   }
 }

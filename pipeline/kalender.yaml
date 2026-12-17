@@ -29,12 +29,12 @@
     - date: 2027-01-08
       slug: beste-boeken-over-geld
       type: thema
-      pillar: geld
+      pillar: geld-economie
       keyword: beste boeken over geld
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over geld en beleggen, vertaald naar Nederland"
       ymyl: true
-      links: [/thema/geld/, /uitgelegd/, /series/]
+      links: [/thema/geld-economie/, /uitgelegd/, /series/]
       status: gepland
 
 - week: 2027-W02
@@ -42,12 +42,12 @@
     - date: 2027-01-11
       slug: build-the-life-you-want-samenvatting
       type: boek
-      pillar: mentaal-welzijn
+      pillar: mentale-gezondheid
       keyword: build the life you want samenvatting
       intent: informatief
       title_werk: "Build the Life You Want (Arthur Brooks): samenvatting en de lessen voor jou"
       book: {title: Build the Life You Want, author: Arthur C. Brooks en Oprah Winfrey, year: 2023}
-      links: [/aflevering/s1-02/, /thema/mentaal-welzijn/, /seizoen/1/]
+      links: [/aflevering/s1-02/, /thema/mentale-gezondheid/, /seizoen/1/]
       status: gepland
     - date: 2027-01-13
       slug: manosfeer-uitgelegd
@@ -61,12 +61,12 @@
     - date: 2027-01-15
       slug: beste-boeken-over-burn-out
       type: thema
-      pillar: mentaal-welzijn
+      pillar: mentale-gezondheid
       keyword: boeken over burn-out
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over burn-out en stress (en wat je eraan hebt)"
       ymyl: true
-      links: [/thema/mentaal-welzijn/, /aflevering/s2-01/, /uitgelegd/]
+      links: [/thema/mentale-gezondheid/, /aflevering/s2-01/, /uitgelegd/]
       status: gepland
 
 - week: 2027-W03   # aflevering 1 (wooncrisis) gaat live op ma 18 januari
@@ -74,32 +74,32 @@
     - date: 2027-01-18
       slug: the-score-nguyen-samenvatting
       type: boek
-      pillar: werk-gewoontes
+      pillar: productiviteit-gewoontes
       keyword: the score nguyen samenvatting
       intent: informatief
       title_werk: "The Score van C. Thi Nguyen: waarom cijfers ons leven gaan sturen"
       book: {title: The Score, author: C. Thi Nguyen, year: 2026}
-      links: [/aflevering/s1-03/, /thema/werk-gewoontes/, /seizoen/1/]
+      links: [/aflevering/s1-03/, /thema/productiviteit-gewoontes/, /seizoen/1/]
       status: gepland
     - date: 2027-01-20
       slug: fire-beweging-nederland
       type: thema
-      pillar: geld
+      pillar: geld-economie
       keyword: fire nederland
       intent: informatief (hoe werkt financiële onafhankelijkheid hier?)
       title_werk: "FIRE in Nederland: hoe werkt vroeg financieel onafhankelijk worden hier?"
       ymyl: true
-      links: [/thema/geld/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
+      links: [/thema/geld-economie/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
       status: gepland
     - date: 2027-01-22
       slug: beste-boeken-over-eenzaamheid
       type: thema
-      pillar: mentaal-welzijn
+      pillar: mentale-gezondheid
       keyword: boeken over eenzaamheid
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over eenzaamheid, en wat ze zeggen over Nederland"
       ymyl: true
-      links: [/aflevering/s1-04/, /thema/mentaal-welzijn/, /uitgelegd/beste-boeken-over-burn-out/]
+      links: [/aflevering/s1-04/, /thema/mentale-gezondheid/, /uitgelegd/beste-boeken-over-burn-out/]
       status: gepland
 
 - week: 2027-W04
