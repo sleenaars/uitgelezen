@@ -367,7 +367,7 @@ def render_grafiek(spec, sources):
 def render_omslag(a):
     """Eigen boekomslag in huisstijl: typografisch, met het artwork van de pijler (geen echte cover)."""
     b = a.get("book") or {}
-    art = PILLAR_ART.get(a["pillar"], {})
+    art = {**PILLAR_ART.get(a["pillar"], {}), **(a.get("omslag") or {})}
     return (f'<div class="omslag" aria-hidden="true" style="--omslag:{art.get("tone", "#6b5f52")}">'
             f'<span class="omslag-art" data-motif="{art.get("motif", "fire")}" data-tone="{art.get("tone", "#6b5f52")}"'
             f'{" data-light=\"1\"" if art.get("light") else ""}></span>'
@@ -407,7 +407,7 @@ def render_article(a, all_articles, episodes_by_pillar, chrome):
         parts[-1] = parts[-1].replace('</header>', '</div></header>')
     if a.get("waarom"):
         parts.append(f'<p class="uitleg-waarom"><span>Waarom dit ertoe doet</span>{esc(a["waarom"])}</p>')
-    if a.get("video"):
+    if a.get("video") and (not SITE.get("afleveringen_in_blogs_vanaf") or TODAY >= dt.date.fromisoformat(SITE["afleveringen_in_blogs_vanaf"])):
         parts.append(f'<div class="season-video uitleg-video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(a["video"])}?rel=0" '
                      f'title="{esc(a["title"])}" loading="lazy" allowfullscreen></iframe></div>')
     if a.get("compliment"):
@@ -427,9 +427,10 @@ def render_article(a, all_articles, episodes_by_pillar, chrome):
             f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["title"])}</a>, {esc(s.get("publisher", ""))}'
             f'{", " + esc(src_date(s["date"])) if s.get("date") else ""}</li>' for s in a["sources"]) + '</ol></section>')
     related = [x for x in all_articles if x["pillar"] == a["pillar"] and x["slug"] != a["slug"]][:3]
-    eps = episodes_by_pillar.get(a["pillar"], [])[:2]
+    vanaf = SITE.get("afleveringen_in_blogs_vanaf")
+    eps = episodes_by_pillar.get(a["pillar"], [])[:2] if not vanaf or TODAY >= dt.date.fromisoformat(vanaf) else []
     if related or eps:
-        parts.append('<section class="uitleg-related"><h2>Verder lezen en kijken</h2><ul>' +
+        parts.append(f'<section class="uitleg-related"><h2>{"Verder lezen en kijken" if eps else "Verder lezen"}</h2><ul>' +
                      "".join(f'<li><a href="/uitgelegd/{x["slug"]}/">{esc(x["title"])}</a></li>' for x in related) +
                      "".join(f'<li><a href="/aflevering/{s}/">Aflevering: {esc(e["title"])}</a></li>' for s, e in eps) +
                      '</ul></section>')

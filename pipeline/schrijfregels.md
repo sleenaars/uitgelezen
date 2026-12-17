@@ -29,6 +29,19 @@
   - Foto's alleen van Sander zelf, in `/assets/img/eigen/`.
 - **Boeken:** geen hoofdstuk-voor-hoofdstuk naverteling. Kernideeën in eigen woorden, eigen analyse en de vertaling naar Nederland. Noem altijd auteur en bron.
 
+## Toon: wat het boek ons te bieden heeft
+- Uitgelezen laat zien wat een boek ons **leert**. Geen aparte kritiekparagraaf ("zwakke kanten", "nadelen", "kritiek"). Een nuance mag in hooguit één zin, als die de lezer echt helpt.
+- **Nooit** schrijven dat een boek moeilijk toepasbaar is op Nederland of dat de context te anders is. De vertaling naar Nederland is juist de kern van Uitgelezen: laat zien hóé het wel toepasbaar is.
+- Sluit af met waarom het de moeite is om het boek te lezen.
+
+## Afleveringen
+- Tot de datum `afleveringen_in_blogs_vanaf` in `content/site.json` (nu 1 februari 2027) noemen blogs **geen afleveringen**: geen links naar /aflevering/, /seizoen/ of /series/, het woord "aflevering" niet, en geen `video`. Link naar thema's, andere stukken in /uitgelegd/ en /over/.
+- Vanaf die datum mag het wel, en verschijnen onder elke blog automatisch links naar de afleveringen van hetzelfde thema.
+
+## Eigen omslag (boekartikelen)
+- Kies in de frontmatter `omslag: {motif, tone}`. Baseer dat op het **onderwerp** van het boek, niet op de echte kaft: geen kleuren, vormen of beelden van de echte cover overnemen.
+- Motieven: paths, compass, blocks, flame, habits, threads, weeks, scale, fire, dots, bars, lane, spiral, divide, eye, sunrise. Tone: een gedempte kleur die past bij espresso en crème (bijv. #7a5a2e, #5e4c3b, #3f4a41, #6b5f52).
+
 ## Compliment en waarom-intro
 - **Elk boekartikel** krijgt in de frontmatter een `compliment`: 1-2 zinnen, als een korte, positieve recensie. Benoem wat het boek bijzonder of eerlijk maakt, concreet en specifiek. Voorbeeld voor *Abundance*: "Klein en Thompson schrijven vanuit links, maar zijn het scherpst over hun eigen kamp: zelden lees je zulke eerlijke kritiek op het eigen hachje." Geen holle superlatieven ("meesterwerk", "must-read").
 - **Elk cijferartikel** krijgt een `waarom`: 1-2 zinnen over waarom dit onderwerp nu speelt of ertoe doet (aanleiding, wie het raakt). Daarna volgt het antwoord met de cijfers.

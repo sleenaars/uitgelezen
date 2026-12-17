@@ -48,5 +48,7 @@
     "geld": "geld-economie",
     "mentaal-welzijn": "mentale-gezondheid",
     "werk-gewoontes": "productiviteit-gewoontes"
-  }
+  },
+  "afleveringen_in_blogs_vanaf": "2027-02-01",
+  "_afleveringen_uitleg": "Vóór deze datum noemen blogs geen afleveringen (geen links, geen video). Vanaf deze datum verschijnen links naar afleveringen automatisch onder alle blogs."
 }

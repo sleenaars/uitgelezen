@@ -14,7 +14,7 @@
       intent: informatief (boek begrijpen zonder het te lezen)
       title_werk: "Abundance van Ezra Klein en Derek Thompson: samenvatting en wat het betekent voor Nederland"
       book: {title: Abundance, author: Ezra Klein en Derek Thompson, year: 2025}
-      links: [/aflevering/s1-01/, /thema/samenleving/, /seizoen/1/]
+      links: [/thema/samenleving/, /uitgelegd/, /over/]
       status: gepland
     - date: 2027-01-06
       slug: woningtekort-nederland-cijfers
@@ -24,7 +24,7 @@
       intent: informatief (hoe groot is het tekort echt?)
       title_werk: "Hoe groot is het woningtekort in Nederland? De cijfers uitgelegd"
       bronnen_hint: [CBS, Ministerie van Volkshuisvesting, ABF Research]
-      links: [/aflevering/s1-01/, /uitgelegd/abundance-samenvatting/, /thema/samenleving/]
+      links: [/uitgelegd/abundance-samenvatting/, /thema/samenleving/, /uitgelegd/]
       status: gepland
     - date: 2027-01-08
       slug: beste-boeken-over-geld
@@ -34,7 +34,7 @@
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over geld en beleggen, vertaald naar Nederland"
       ymyl: true
-      links: [/thema/geld-economie/, /uitgelegd/, /series/]
+      links: [/thema/geld-economie/, /uitgelegd/, /over/]
       status: gepland
 
 - week: 2027-W02
@@ -47,7 +47,7 @@
       intent: informatief
       title_werk: "Build the Life You Want (Arthur Brooks): samenvatting en de lessen voor jou"
       book: {title: Build the Life You Want, author: Arthur C. Brooks en Oprah Winfrey, year: 2023}
-      links: [/aflevering/s1-02/, /thema/mentale-gezondheid/, /seizoen/1/]
+      links: [/thema/mentale-gezondheid/, /uitgelegd/, /over/]
       status: gepland
     - date: 2027-01-13
       slug: manosfeer-uitgelegd
@@ -56,7 +56,7 @@
       keyword: manosfeer
       intent: informatief (wat is het, waarom trekt het jongens aan?)
       title_werk: "Wat is de manosfeer, en waarom spreekt die jonge mannen aan?"
-      links: [/aflevering/s1-02/, /thema/technologie-ai/, /uitgelegd/build-the-life-you-want-samenvatting/]
+      links: [/thema/technologie-ai/, /uitgelegd/build-the-life-you-want-samenvatting/, /uitgelegd/]
       status: gepland
     - date: 2027-01-15
       slug: beste-boeken-over-burn-out
@@ -66,7 +66,7 @@
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over burn-out en stress (en wat je eraan hebt)"
       ymyl: true
-      links: [/thema/mentale-gezondheid/, /aflevering/s2-01/, /uitgelegd/]
+      links: [/thema/mentale-gezondheid/, /uitgelegd/, /over/]
       status: gepland
 
 - week: 2027-W03   # aflevering 1 (wooncrisis) gaat live op ma 18 januari
@@ -79,7 +79,7 @@
       intent: informatief
       title_werk: "The Score van C. Thi Nguyen: waarom cijfers ons leven gaan sturen"
       book: {title: The Score, author: C. Thi Nguyen, year: 2026}
-      links: [/aflevering/s1-03/, /thema/productiviteit-gewoontes/, /seizoen/1/]
+      links: [/thema/productiviteit-gewoontes/, /uitgelegd/, /over/]
       status: gepland
     - date: 2027-01-20
       slug: fire-beweging-nederland
@@ -99,7 +99,7 @@
       intent: commercieel-informatief (lijstje)
       title_werk: "De beste boeken over eenzaamheid, en wat ze zeggen over Nederland"
       ymyl: true
-      links: [/aflevering/s1-04/, /thema/mentale-gezondheid/, /uitgelegd/beste-boeken-over-burn-out/]
+      links: [/thema/mentale-gezondheid/, /uitgelegd/beste-boeken-over-burn-out/, /uitgelegd/]
       status: gepland
 
 - week: 2027-W04
@@ -112,7 +112,7 @@
       intent: informatief
       title_werk: "Stolen Focus van Johann Hari: samenvatting en wat je zelf kunt doen"
       book: {title: Stolen Focus, author: Johann Hari, year: 2022}
-      links: [/aflevering/s1-07/, /thema/technologie-ai/, /seizoen/1/]
+      links: [/thema/technologie-ai/, /uitgelegd/, /over/]
       status: gepland
     - date: 2027-01-27
       slug: schermtijd-jongeren-cijfers
@@ -122,7 +122,7 @@
       intent: informatief
       title_werk: "Hoeveel tijd zitten Nederlandse jongeren op hun scherm? De cijfers"
       bronnen_hint: [CBS, Trimbos-instituut, RIVM]
-      links: [/uitgelegd/stolen-focus-samenvatting/, /thema/technologie-ai/, /aflevering/s1-07/]
+      links: [/uitgelegd/stolen-focus-samenvatting/, /thema/technologie-ai/, /uitgelegd/]
       status: gepland
     - date: 2027-01-29
       slug: polarisatie-uitgelegd
@@ -131,5 +131,5 @@
       keyword: polarisatie
       intent: informatief (wat is het, hoe werkt wij-zij-denken?)
       title_werk: "Polarisatie uitgelegd: zo ontstaat wij-tegen-zij (en zo doorbreek je het)"
-      links: [/aflevering/s1-06/, /thema/samenleving/, /uitgelegd/manosfeer-uitgelegd/]
+      links: [/thema/samenleving/, /uitgelegd/manosfeer-uitgelegd/, /uitgelegd/]
       status: gepland

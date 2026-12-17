@@ -149,6 +149,20 @@ def check(path: Path, others: list[Path], paths: set[str]):
         errs.append(f"interne links naar niet-bestaande pagina's: {bad}")
     if len(internal - set(bad)) < 3:
         errs.append(f"{len(internal - set(bad))} geldige interne links (minimaal 3)")
+    # afleveringen pas noemen vanaf de ingestelde datum
+    site = json.loads((ROOT / "content/site.json").read_text(encoding="utf-8"))
+    vanaf = site.get("afleveringen_in_blogs_vanaf")
+    datum = meta.get("date")
+    if vanaf and datum and str(datum) < vanaf:
+        if [l for l in internal if re.match(r"/(aflevering|seizoen|series)/", l)] or re.search(r"\baflevering", text, re.I) or meta.get("video"):
+            errs.append(f"vóór {vanaf} geen verwijzingen naar afleveringen (geen links naar /aflevering/, /seizoen/ of /series/, "
+                        "het woord 'aflevering' en geen video). Link naar thema's, /uitgelegd/ of /over/.")
+    # geen kritiekparagraaf
+    kritiek = [h for h in h2 if re.search(r"zwak|kritiek|nadel|minpunt|beperking|toepasbaar", h, re.I)]
+    if kritiek:
+        errs.append(f"geen aparte kritiekparagraaf ({kritiek[0]!r}): Uitgelezen belicht wat een boek ons te bieden heeft")
+    if re.search(r"(minder|moeilijk|niet|lastig)\s+(toepasbaar|van toepassing|te vertalen|over te zetten)", text, re.I):
+        errs.append("geen kritiek dat het boek moeilijk toepasbaar is op Nederland: de vertaling naar Nederland is juist de kern")
     srcs = meta.get("sources") or []
     good_src = [s for s in srcs if isinstance(s, dict) and str(s.get("url", "")).startswith("http") and s.get("date")]
     if len(good_src) < 2:
