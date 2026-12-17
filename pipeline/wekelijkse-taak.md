@@ -5,7 +5,7 @@ Werk in de repository `sleenaars/uitgelezen`. Lees eerst `pipeline/schrijfregels
 
 ## 1. Voorbereiden
 - Haal de repository binnen (voeg hem toe aan de sessie als dat nodig is) en werk vanaf de laatste `main`.
-- Bepaal "volgende week": de week (ma–zo) na vandaag. Zoek in `kalender.yaml` de items van die week met `status: gepland`.
+- Bepaal de week die je gaat schrijven: de vroegste week in `kalender.yaml` met items op `status: gepland` waarvan de eerste datum minstens 3 dagen na vandaag ligt. Is er geen enkele week gepland binnen 3 weken, neem dan de week (ma–zo) na vandaag en plan die zelf.
 - Staan er minder dan 3? Vul aan zodat de week 1 Boek uitgelegd, 1 Thema/Cijfers uitgelegd en 1 lijstje of actueel stuk heeft, verspreid over de pijlers en met data op ma/wo/vr.
   - Zoekwoordonderzoek met gratis bronnen: Google-suggesties, "Mensen vragen ook", Google Trends (Nederland), nieuws van deze week, en CBS-publicaties en de agenda (Prinsjesdag, cijferreleases).
   - Vier lagen: (1) "[boek] samenvatting/review" (bij voorkeur boeken uit `content/seasons.json`), (2) lijstjes ("beste boeken over ..."), (3) waarom/hoe-vragen, (4) actualiteit.
