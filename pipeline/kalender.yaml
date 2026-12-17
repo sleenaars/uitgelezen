@@ -15,7 +15,7 @@
       title_werk: "Abundance van Ezra Klein en Derek Thompson: samenvatting en wat het betekent voor Nederland"
       book: {title: Abundance, author: Ezra Klein en Derek Thompson, year: 2025}
       links: [/thema/samenleving/, /uitgelegd/, /over/]
-      status: gepland
+      status: gepubliceerd   # vervroegd gepubliceerd op 2026-12-17
     - date: 2027-01-06
       slug: woningtekort-nederland-cijfers
       type: cijfers
