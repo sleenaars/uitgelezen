@@ -576,13 +576,16 @@ def main():
     (OUT / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
     render_og(pre_dir)
     shutil.rmtree(pre_dir, ignore_errors=True)
-    for oud, nieuw in (SITE.get("oude_themas") or {}).items():
-        d = OUT / "thema" / oud
+    doorverwijzingen = {f"thema/{o}": f"/thema/{n}/" for o, n in (SITE.get("oude_themas") or {}).items()}
+    doorverwijzingen["boekreviews"] = "/uitgelegd/"
+    for oud, doel in doorverwijzingen.items():
+        nieuw = doel.strip("/")
+        d = OUT / oud
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(
-            f'<!doctype html><meta charset="utf-8"><title>Verhuisd</title><link rel="canonical" href="{BASE}/thema/{nieuw}/">'
-            f'<meta http-equiv="refresh" content="0; url=/thema/{nieuw}/"><meta name="robots" content="noindex">'
-            f'<a href="/thema/{nieuw}/">Deze pagina is verhuisd</a>', encoding="utf-8")
+            f'<!doctype html><meta charset="utf-8"><title>Verhuisd</title><link rel="canonical" href="{BASE}/{nieuw}/">'
+            f'<meta http-equiv="refresh" content="0; url=/{nieuw}/"><meta name="robots" content="noindex">'
+            f'<a href="/{nieuw}/">Deze pagina is verhuisd</a>', encoding="utf-8")
     print(f"Klaar: {len(SITEMAP)} pagina's in de sitemap, {len(arts)} artikelen gepubliceerd (peildatum {TODAY}).")
 
 

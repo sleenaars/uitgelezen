@@ -847,7 +847,10 @@ document.getElementById('foot-seasons').innerHTML = SEASONS.map(function(s){ ret
 document.getElementById('year').textContent = new Date().getFullYear();
 (function(){ // oude links met # doorsturen naar de nieuwe pagina's
   var h = location.hash;
-  if (/^#\/(aflevering|seizoen)\/[\w-]+$/.test(h) || h === '#/boekreviews') { location.replace(h === '#/boekreviews' ? '/uitgelegd/' : '/' + h.slice(2) + '/'); return; }
+  if (/^#\/(aflevering|seizoen)\/[\w-]+\/?$/.test(h) || /^#\/(series|over|nieuwsbrief|uitgelegd|boekreviews)\/?$/.test(h)) {
+    var dest = '/' + h.slice(2).replace(/\/$/, '') + '/';
+    location.replace(dest === '/boekreviews/' ? '/uitgelegd/' : dest); return;
+  }
   if (/^#(series|over|nieuwsbrief)$/.test(h)) { location.replace('/' + h.slice(1) + '/'); return; }
   route();
 })();
