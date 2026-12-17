@@ -154,7 +154,7 @@ def prerender(routes):
     tmp = OUT / "_prerender"
     tmp.mkdir(parents=True, exist_ok=True)
     dev = APP.replace("/*@SEASONS@*/[]", json.dumps(SEASONS, ensure_ascii=False))
-    for r in routes:
+    for r in routes + ["/__og/"]:
         d = tmp / r.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(dev, encoding="utf-8")
@@ -189,8 +189,77 @@ def prerender(routes):
                 sys.exit("JavaScript-fouten tijdens prerender:\n" + "\n".join(errors))
     finally:
         httpd.shutdown()
-        shutil.rmtree(tmp, ignore_errors=True)
-    return results
+    return results, tmp
+
+
+# ---------------------------------------------------------------- deelafbeeldingen
+PILLAR_ART = {  # standaardbeeld per pijler; per artikel te overschrijven met `beeld:` in de frontmatter
+    "samenleving": {"motif": "fire", "tone": "#6b5f52"},
+    "mentaal-welzijn": {"motif": "compass", "tone": "#7a6450"},
+    "geld": {"motif": "blocks", "tone": "#a8987d", "light": True},
+    "technologie-ai": {"motif": "eye", "tone": "#3f4a41"},
+    "werk-gewoontes": {"motif": "habits", "tone": "#566256"},
+}
+OG_JOBS: list[dict] = []
+
+
+def og(key, kicker, title, art=None, photo=None):
+    """Plan een deelafbeelding (1200×630) in huisstijl; geeft de absolute URL terug."""
+    OG_JOBS.append({"key": key, "kicker": kicker, "title": title, "art": art or {"motif": "fire", "tone": "#6b5f52"},
+                    "photo": photo})
+    return f"{BASE}/assets/og/{key}.png"
+
+
+OG_TEMPLATE = """<!doctype html><html><head><meta charset="utf-8">""" + "{fonts}" + """<style>
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;display:flex;background:#2b2119;font-family:'Source Serif 4',Georgia,serif;overflow:hidden}
+.l{width:520px;padding:56px 52px 48px;display:flex;flex-direction:column;color:#fcf5db}
+.brand{display:flex;align-items:center;gap:14px;font-family:Inter,system-ui,sans-serif;font-size:24px;letter-spacing:.02em}
+.brand img{width:46px;height:46px;object-fit:contain}
+.k{margin-top:auto;font-family:Inter,system-ui,sans-serif;font-size:17px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#d6982a}
+.t{margin-top:16px;font-size:TITLEpx;line-height:1.12;font-weight:600}
+.u{margin-top:28px;font-family:Inter,system-ui,sans-serif;font-size:17px;letter-spacing:.06em;color:#cbbd9a}
+.r{flex:1;position:relative;overflow:hidden}.r svg,.r img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.r img{filter:grayscale(.35) sepia(.35) contrast(1.05) brightness(.9)}
+.r:after{content:"";position:absolute;inset:0;box-shadow:inset 40px 0 60px -30px rgba(43,33,25,.9)}
+</style></head><body><div class="l"><div class="brand"><img src="BASEURL/assets/img/logo-licht.png" alt="">Uitgelezen</div>
+<p class="k">KICKER</p><p class="t">TITLE</p><p class="u">uit-gelezen.nl</p></div><div class="r">ART</div></body></html>"""
+
+
+def render_og(serve_dir):
+    """Render alle geplande deelafbeeldingen met de echte artwork-code van de site."""
+    from playwright.sync_api import sync_playwright
+
+    (OUT / "assets/og").mkdir(parents=True, exist_ok=True)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(serve_dir)))
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            pg = browser.new_page(viewport={"width": 1200, "height": 630})
+            pg.route(re.compile(r"^https?://(?!127\.0\.0\.1|fonts\.)"), lambda route: route.abort())
+            pg.goto(f"http://127.0.0.1:{port}/__og/")
+            pg.wait_for_function("typeof art === 'function'")
+            for job in OG_JOBS:
+                if job["photo"]:
+                    art_html = f'<img src="http://127.0.0.1:{port}{esc(job["photo"])}" alt="">'
+                else:
+                    a = dict(job["art"]); a.setdefault("n", 1)
+                    art_html = pg.evaluate("a => art(a)", a)
+                size = 46 if len(job["title"]) < 48 else 38 if len(job["title"]) < 80 else 32
+                doc = (OG_TEMPLATE.replace("BASEURL", f"http://127.0.0.1:{port}").replace("{fonts}", FONTS).replace("TITLEpx", f"{size}px")
+                       .replace("KICKER", esc(job["kicker"])).replace("TITLE", esc(job["title"])).replace("ART", art_html))
+                pg.set_content(doc, wait_until="load")
+                pg.wait_for_timeout(150)
+                pg.screenshot(path=str(OUT / "assets/og" / f"{job['key']}.png"))
+            browser.close()
+    finally:
+        httpd.shutdown()
 
 
 # ---------------------------------------------------------------- articles
@@ -290,8 +359,13 @@ def render_article(a, all_articles, episodes_by_pillar, chrome):
                    "thumbnailUrl": f"https://i.ytimg.com/vi/{a['video']}/hqdefault.jpg",
                    "uploadDate": str(a["video_upload_date"]), "embedUrl": f"https://www.youtube.com/embed/{a['video']}"})
     PAGE_DATES[path] = (a.get("updated") or a["date"]).isoformat()
+    beeld = a.get("beeld") or {}
+    photo = beeld.get("foto") if str(beeld.get("foto", "")).startswith("/assets/") else None
+    art_spec = {k: beeld[k] for k in ("motif", "tone", "light") if k in beeld} or PILLAR_ART.get(a["pillar"])
+    img = og(f"uitgelegd-{a['slug']}", TYPES.get(a["type"], a["type"]), a["title"], art_spec, photo)
+    ld[0]["image"] = img
     page(path, a.get("seo_title") or a["title"], a["description"], "".join(parts), view="article",
-         ld=ld, og_type="article", **chrome)
+         ld=ld, og_type="article", **{**chrome, "image": img})
 
 
 # ---------------------------------------------------------------- build
@@ -307,12 +381,14 @@ def main():
 
     eps_all = [(s, e, slug_of(s, e)) for s in SEASONS for e in s["episodes"]]
     routes = ["/", "/__404/"] + [f"/seizoen/{s['number']}/" for s in SEASONS] + [f"/aflevering/{sl}/" for _, _, sl in eps_all]
-    pre = prerender(routes)
+    pre, pre_dir = prerender(routes)
     chrome = {"nav_html": pre["/"]["nav"], "foot_html": pre["/"]["foot"]}
 
     # Home + sectie-adressen (zelfde inhoud, canonical naar home)
     home_ld = [{"@type": "CreativeWorkSeries", "name": SITE["name"], "description": SITE["description"],
                 "inLanguage": "nl-NL", "publisher": {"@id": BASE + "/#organisatie"}}]
+    chrome["image"] = og("standaard", SITE["tagline"], "De beste boeken over hoe de wereld en jijzelf werken",
+                         {"motif": "fire", "tone": "#6b5f52"})
     page("/", f"{SITE['name']} — {SITE['tagline'].lower()}", SITE["description"], pre["/"]["main"], view="home", ld=home_ld, **chrome)
     for sec in ("series", "over", "nieuwsbrief"):
         page(f"/{sec}/", f"{SITE['name']} — {SITE['tagline'].lower()}", SITE["description"], pre["/"]["main"], view="home", **chrome)
@@ -331,9 +407,12 @@ def main():
             ld.append({"@type": "VideoObject", "name": v.get("title", s["title"]), "description": s.get("intro", ""),
                        "thumbnailUrl": f"https://i.ytimg.com/vi/{v['youtube']}/hqdefault.jpg", "uploadDate": v["uploadDate"],
                        "embedUrl": f"https://www.youtube.com/embed/{v['youtube']}"})
+        e1 = s["episodes"][0]
+        img = og(f"seizoen-{s['number']}", f"Seizoen {s['number']}", s["title"],
+                 {"motif": e1["motif"], "tone": e1["tone"], "light": e1.get("light", False), "n": 1})
         page(path, f"Seizoen {s['number']}: {s['title']}",
              f"{s.get('intro', '')} {len(s['episodes'])} afleveringen van 15–20 minuten.".strip(),
-             pre[path]["main"], view="season", ld=ld, **chrome)
+             pre[path]["main"], view="season", ld=ld, **{**chrome, "image": img})
 
     for s, e, sl in eps_all:
         path = f"/aflevering/{sl}/"
@@ -346,9 +425,11 @@ def main():
                            "datePublished": str(e["book"]["year"])}}
         if rd:
             ep_ld["datePublished"] = rd.isoformat()
-        page(path, f"{e['title']} — {e['book']['title']} uitgelegd", e["question"], pre[path]["main"], view="episode",
+        img = og(sl, f"Seizoen {s['number']} · Aflevering {e['n']:02d}", e["title"],
+                 {"motif": e["motif"], "tone": e["tone"], "light": e.get("light", False), "n": e["n"]})
+        page(path, f"{e['title']} — {e['book']['title']} uitgelegd", e["question"], pre[path]["main"], view="episode", image=img,
              ld=[ep_ld, crumbs_ld([("Series & afleveringen", "/series/"), (f"Seizoen {s['number']}", f"/seizoen/{s['number']}/"),
-                                   (e["title"], path)])], **chrome)
+                                   (e["title"], path)])], **{k: v for k, v in chrome.items() if k != "image"})
 
     # Uitgelegd: artikelen, overzicht en pijlerpagina's
     arts = load_articles()
@@ -385,9 +466,10 @@ def main():
                      + (('<h2 class="thema-h">Afleveringen</h2><ul class="thema-eps">' + "".join(
                          f'<li><a href="/aflevering/{sl}/">{esc(e["title"])}</a> <span>— {esc(e["book"]["title"])}</span></li>' for sl, e in pe) + '</ul>') if pe else "")
                      + '</div>')
-        page(path, f"{p['name']}: de beste boeken en uitleg", p["intro"], main_html, view="list",
+        img = og(f"thema-{p['slug']}", "Thema", p["name"], PILLAR_ART.get(p["slug"]))
+        page(path, f"{p['name']}: de beste boeken en uitleg", p["intro"], main_html, view="list", image=img,
              ld=[{"@type": "CollectionPage", "name": p["name"], "description": p["intro"], "url": BASE + path},
-                 crumbs_ld([("Uitgelegd", "/uitgelegd/"), (p["name"], path)])], **chrome)
+                 crumbs_ld([("Uitgelegd", "/uitgelegd/"), (p["name"], path)])], **{k: v for k, v in chrome.items() if k != "image"})
 
     page("/404/", "Pagina niet gevonden", "Deze pagina bestaat niet.", pre["/__404/"]["main"], view="notfound", **chrome)
 
@@ -408,6 +490,8 @@ def main():
             "", "## Afleveringen"] + [f"- [{e['title']}]({BASE}/aflevering/{sl}/): {e['question']} (boek: {e['book']['title']}, {e['book']['author']})"
                                       for s, e, sl in eps_all]
     (OUT / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
+    render_og(pre_dir)
+    shutil.rmtree(pre_dir, ignore_errors=True)
     print(f"Klaar: {len(SITEMAP)} pagina's in de sitemap, {len(arts)} artikelen gepubliceerd (peildatum {TODAY}).")
 
 

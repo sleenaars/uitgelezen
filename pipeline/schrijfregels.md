@@ -17,14 +17,17 @@
 7. Minimaal **3 interne links** (afleveringen, thema's, andere stukken) en relevante externe bronnen.
 
 ## Feiten en bronnen
-- **Elk cijfer met bron + datum**, gecontroleerd in een live bron (CBS, CPB, RIVM, DNB, SCP, Trimbos, ministeries, Eurostat, peer-reviewed onderzoek). Geen cijfer uit je geheugen.
+- **Elk cijfer met bron + datum** en een `claims`-regel, gecontroleerd in een live bron (CBS, CPB, RIVM, DNB, SCP, Trimbos, ministeries, Eurostat, peer-reviewed onderzoek). Geen cijfer uit je geheugen.
 - **Niets verzinnen:** geen citaten, onderzoeken, namen of cijfers die je niet live hebt gevonden. Bij twijfel weglaten.
 - Zet alle gebruikte bronnen in `sources` (titel, uitgever, url, datum).
 
-## Boeken
-- Alles in **eigen woorden**. Hooguit **één kort citaat** (max 40 woorden, als `> citaat`) en alleen als de exacte woorden ertoe doen.
-- Geen hoofdstuk-voor-hoofdstuk naverteling: geef de kernidee(ën), eigen analyse, kritiek en de vertaling naar Nederland.
-- Vul `book` in (titel, auteur, jaar; isbn als bekend).
+## Auteursrecht (geen claims, geen licentiekosten)
+- **Alles in eigen woorden.** Geen citaten uit boeken, artikelen of rapporten: ook niet kort, ook niet met bronvermelding. Feiten en cijfers zijn vrij; de formulering van een ander niet.
+- **Nooit meer dan een paar woorden achter elkaar overnemen** uit een bron. De bronnencheck keurt 12 of meer overgenomen woorden automatisch af.
+- **Geen beeld van anderen:** geen foto's, boekomslagen, grafieken, screenshots, logo's of illustraties van internet, ook niet "rechtenvrij" of met bronvermelding. Elk artikel krijgt automatisch een eigen deelafbeelding in de huisstijl van de site. Een foto mag alleen als Sander hem zelf heeft gemaakt en in `/assets/img/eigen/` heeft gezet.
+- **Grafieken en tabellen:** maak ze zelf, met de cijfers uit de bron, als Markdown-tabel. Nooit een grafiek overnemen.
+- **Boeken:** geen samenvatting die het boek vervangt (geen hoofdstuk-voor-hoofdstuk naverteling). Geef de kernideeën in eigen woorden, eigen analyse, kritiek en de vertaling naar Nederland. Vul `book` in (titel, auteur, jaar; isbn als bekend).
+- Noem bij boeken en onderzoek altijd de maker (auteur, instituut) en link naar de bron.
 
 ## Geld en gezondheid (YMYL)
 - Pijlers `geld` en `mentaal-welzijn`: voorzichtig formuleren, extra (officiële) bronnen, geen persoonlijk advies. De disclaimer wordt automatisch toegevoegd.
@@ -53,6 +56,12 @@ faq:
   - {q: "Vraag?", a: "Kort antwoord."}
 sources:
   - {title: "...", publisher: CBS, url: "https://...", date: "2026-11-01"}
+claims:                       # één regel per cijfer in de tekst (wordt niet gepubliceerd)
+  - zin: "De zin precies zoals in de tekst, met het cijfer."
+    cijfer: "396.000"
+    bron: 1                   # nummer in sources
+    bewijs: "letterlijke zinsnede uit de bronpagina met het cijfer (max 30 woorden)"
+beeld: {motif: fire, tone: "#6b5f52"}   # optioneel: kies het artwork van de deelafbeelding
 social:
   linkedin: "..."
   instagram: ["slide 1", "slide 2", "..."]

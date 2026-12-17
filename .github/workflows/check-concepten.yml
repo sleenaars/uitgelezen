@@ -4,14 +4,56 @@ on:
   pull_request:
     paths: ["content/uitgelegd/**"]
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   check:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml
-      - name: Kwaliteitspoorten
-        run: python pipeline/check.py --alles
+      - run: pip install pyyaml requests pypdf
+      - name: Gewijzigde artikelen
+        id: files
+        run: |
+          FILES=$(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- 'content/uitgelegd/*.md' | tr '\n' ' ')
+          echo "list=$FILES" >> "$GITHUB_OUTPUT"
+      - name: Kwaliteitspoorten en bronnencheck
+        id: run
+        if: steps.files.outputs.list != ''
+        run: |
+          BRANCH=$(echo "${{ github.head_ref }}" | tr '/' '-')
+          REPORT="pipeline/controle/$BRANCH.md"
+          mkdir -p pipeline/controle
+          set +e
+          { echo "# Controle $(date -u +'%Y-%m-%d %H:%M') UTC"; echo; echo '## Kwaliteitspoorten'; echo '```';
+            python pipeline/check.py ${{ steps.files.outputs.list }}; Q=$?; echo '```'; echo; } > "$REPORT"
+          python pipeline/bronnencheck.py ${{ steps.files.outputs.list }} >> "$REPORT"; B=$?
+          set -e
+          echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+          echo "failed=$(( Q != 0 || B != 0 ))" >> "$GITHUB_OUTPUT"
+          cat "$REPORT"
+      - name: Rapport in de PR zetten (voor de schrijftaak en voor jou)
+        if: steps.files.outputs.list != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "uitgelezen-controle"
+          git config user.email "actions@users.noreply.github.com"
+          git add "${{ steps.run.outputs.report }}"
+          git commit -m "Controlerapport bijgewerkt" || true
+          git push origin HEAD:${{ github.head_ref }}
+          gh pr comment ${{ github.event.pull_request.number }} --body-file "${{ steps.run.outputs.report }}"
+      - name: Resultaat
+        if: steps.files.outputs.list != '' && steps.run.outputs.failed == '1'
+        run: |
+          echo "::error::Een of meer concepten halen de controle niet. Zie ${{ steps.run.outputs.report }}."
+          exit 1

@@ -14,7 +14,8 @@ tegen live bronnen; dit script bewaakt de harde regels):
   - lengte 900–2.600 woorden; gemiddelde zinslengte ≤ 22 woorden
   - ≥ 3 interne links naar bestaande pagina's; ≥ 2 externe bronnen met datum
   - cijfers in de tekst → er moeten bronnen met datum zijn
-  - hooguit één citaat (blockquote) en dat citaat ≤ 40 woorden
+  - auteursrecht: geen citaten, geen beeld van buiten de site, alleen eigen foto's
+  - elk cijfer in de tekst heeft een claim met bron (de bronnencheck controleert die live)
   - boekartikelen: boekgegevens compleet
   - geen kannibalisatie: geen ander artikel met hetzelfde zoekwoord of bijna dezelfde titel
   - geen duplicaat: < 25% overlap (5-woordreeksen) met andere artikelen
@@ -154,11 +155,34 @@ def check(path: Path, others: list[Path], paths: set[str]):
     if re.search(r"\b\d{1,3}([.,]\d+)?\s?(%|procent|miljoen|miljard|duizend)", text) and len(good_src) < 2:
         errs.append("er staan cijfers in de tekst zonder voldoende bronnen")
 
-    quotes = re.findall(r"^> (.+)$", body, re.M)
-    if len(quotes) > 1:
-        errs.append(f"{len(quotes)} citaten (max 1)")
-    if quotes and len(words(quotes[0])) > 40:
-        errs.append("citaat is langer dan 40 woorden")
+    # auteursrecht: geen citaten, geen overgenomen beeld
+    if re.findall(r"^\s*>", body, re.M):
+        errs.append("geen citaten (blockquotes) gebruiken: alles in eigen woorden")
+    if re.search(r'[„"“][^"”„]{60,}["”]', body):
+        errs.append("lang stuk tussen aanhalingstekens gevonden: herschrijf in eigen woorden")
+    for src in re.findall(r"!\[[^\]]*\]\(([^)\s]+)", body) + re.findall(r'<img[^>]+src="([^"]+)"', body):
+        if not src.startswith("/assets/"):
+            errs.append(f"afbeelding van buiten de site ({src}): alleen eigen beeld uit /assets/ toegestaan")
+    foto = str((meta.get("beeld") or {}).get("foto", ""))
+    if foto and not foto.startswith("/assets/img/eigen/"):
+        errs.append("beeld.foto mag alleen een eigen foto zijn uit /assets/img/eigen/")
+
+    # elk cijfer moet herleidbaar zijn naar een claim (de bronnencheck controleert die live)
+    claims = meta.get("claims") or []
+    claim_nums = set()
+    missing = []
+    for c in claims:
+        if isinstance(c, dict):
+            claim_nums |= set(re.findall(r"\d[\d.,]*", str(c.get("cijfer", ""))))
+    for m in re.finditer(r"(\d[\d.,]*\d|\d)\s?(%|procent|miljoen|miljard|duizend|euro|keer)|€\s?(\d[\d.,]*)|\b(\d{1,3}(?:\.\d{3})+|\d{4,})\b", text):
+        num = m.group(1) or m.group(3) or m.group(4)
+        if m.group(4) and re.fullmatch(r"(1[89]|20|21)\d\d", num):
+            continue  # jaartal
+        if num not in claim_nums:
+            missing.append(m.group(0).strip())
+    if missing:
+        errs.append(f"{len(missing)} cijfer(s) zonder claim met bron: {', '.join(dict.fromkeys(missing[:8]))}"
+                    + (" …" if len(missing) > 8 else "") + " (voeg claims toe in de frontmatter)")
     if meta["type"] == "boek":
         b = meta.get("book") or {}
         if not (b.get("title") and b.get("author") and b.get("year")):
