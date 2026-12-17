@@ -598,7 +598,7 @@ def main():
                '<button type="button" aria-pressed="true" data-filter="alle">Alles</button>' +
                "".join(f'<button type="button" aria-pressed="false" data-filter="{t}">{esc(TYPES[t])}</button>' for t in types_present) +
                '</div>') if len(types_present) > 1 else ""
-    listing = (filters + tile_grid(arts)) if arts else (
+    listing = (filters + tile_grid(arts, featured_first=False)) if arts else (
         '<div class="reviews-empty"><p class="card-meta"><span>Binnenkort</span></p>'
         '<p>Hier verschijnen straks de eerste stukken: boeken, thema\'s en cijfers, helder uitgelegd.</p>'
         '<a class="link-arrow" href="/nieuwsbrief/">Houd me op de hoogte</a></div>')
@@ -619,7 +619,7 @@ def main():
                      f'<span aria-hidden="true">/</span><span>{esc(p["name"])}</span></nav><header class="reviews-head">'
                      f'<p class="season-kicker" style="--accent:#8a5f12">Thema</p><h1>{esc(p["name"])}</h1>'
                      f'<p class="season-intro">{esc(p["intro"])}</p></header>'
-                     + (('<h2 class="thema-h">Uitgelegd</h2>' + tile_grid(pa, featured_first=len(pa) > 2)) if pa else
+                     + (('<h2 class="thema-h">Uitgelegd</h2>' + tile_grid(pa, featured_first=False)) if pa else
                         '<p class="thema-empty">De eerste stukken over dit thema verschijnen binnenkort.</p>')
                      + (('<h2 class="thema-h">Afleveringen</h2><ul class="thema-eps">' + "".join(
                          f'<li><a href="/aflevering/{sl}/">{esc(e["title"])}</a> <span>— {esc(e["book"]["title"])}</span></li>' for sl, e in pe) + '</ul>') if pe else "")

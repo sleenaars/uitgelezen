@@ -50,7 +50,7 @@
 - Geef elk cijferartikel een `kerncijfer`: het belangrijkste getal, kort (max. 8 tekens, bijv. `4,6%` of `396.000`). Het staat groot op de tegel in het overzicht. Het getal moet ook als `claims`-regel met bron in de frontmatter staan.
 
 ## Overzichtspagina
-- De overzichten (/uitgelegd/ en /thema/...) tonen tegels met het artwork van de site; het nieuwste stuk staat groot bovenaan. Je hoeft daar niets voor te doen, behalve: een `description` die als korte teaser werkt (wat leer je, in 1-2 zinnen), een `omslag` bij boeken en een `kerncijfer` bij cijfers.
+- De overzichten (/uitgelegd/ en /thema/...) tonen tegels met het artwork van de site, nieuwste eerst. Je hoeft daar niets voor te doen, behalve: een `description` die als korte teaser werkt (wat leer je, in 1-2 zinnen), een `omslag` bij boeken en een `kerncijfer` bij cijfers.
 
 ## Grafiek- en tabelblok
 Zet in de tekst:
