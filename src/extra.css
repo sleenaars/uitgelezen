@@ -77,3 +77,77 @@
 .grafiek table,.uitleg-body table{width:100%;border-collapse:collapse;font-family:var(--sans,inherit);font-size:14.5px}
 .grafiek th,.uitleg-body th{text-align:left;padding:8px 10px;border-bottom:2px solid #2b2119;font-weight:600}
 .grafiek td,.uitleg-body td{padding:8px 10px;border-bottom:1px solid rgba(43,33,25,.12);font-variant-numeric:tabular-nums}
+/* ===== overzicht: tegels ===== */
+.reviews-head h1{letter-spacing:-.015em}
+.tile-filter{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 4px}
+.tile-filter button{font:inherit;font-size:13px;letter-spacing:.02em;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.tile-filter button:hover{border-color:#cdb98a}
+.tile-filter button[aria-pressed="true"]{background:#2b2119;border-color:#2b2119;color:#fcf5db}
+.tiles{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
+.tiles-featured{grid-template-columns:1fr;margin-top:24px}
+.tile[hidden]{display:none}
+.tile>a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;border-radius:10px;transition:transform .35s var(--ease)}
+.tile>a:hover{transform:translateY(-3px)}
+.tile-art{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:8px;isolation:isolate;
+  background:radial-gradient(110% 90% at 30% 20%,color-mix(in srgb,var(--tone) 75%,#fcf5db) 0%,var(--tone) 55%,color-mix(in srgb,var(--tone) 60%,#15120f) 100%);
+  box-shadow:0 1px 0 rgba(43,33,25,.06),0 18px 30px -22px rgba(43,33,25,.55)}
+.tile-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(21,18,15,.28));pointer-events:none}
+.tile-art-svg{position:absolute;inset:0;transition:transform 1.1s var(--ease)}
+.tile-art-svg svg{width:100%;height:100%;display:block}
+.tile>a:hover .tile-art-svg{transform:scale(1.05)}
+.tile-type{position:absolute;left:12px;top:12px;z-index:2;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#2b2119;background:#fcf5db;padding:6px 10px;border-radius:999px}
+.tile-cijfer{position:absolute;right:16px;bottom:10px;z-index:2;font-family:var(--serif);font-weight:600;font-size:clamp(44px,6vw,72px);line-height:1;color:#fcf5db;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+/* boekomslag op de tegel */
+.tile-art .omslag-tegel{position:absolute;z-index:2;right:9%;bottom:-6%;width:30%;transform:rotate(3deg);transition:transform .6s var(--ease);
+  box-shadow:inset 7px 0 0 rgba(0,0,0,.2),0 22px 30px -12px rgba(0,0,0,.65)}
+.tile>a:hover .omslag-tegel{transform:rotate(1deg) translateY(-6px)}
+.tile[data-type="boek"] .tile-art-svg{opacity:.55;filter:saturate(.8)}
+.omslag-tegel .omslag-titel{font-size:clamp(10px,1.2vw,14px)}
+.omslag-tegel .omslag-auteur{font-size:clamp(6px,.6vw,8px)}
+.tile-body{display:flex;flex-direction:column;gap:8px;padding:16px 2px 0;flex:1}
+.tile-pillar{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8a5f12}
+.tile-title{margin:0;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.005em;color:var(--ink);transition:color .2s}
+.tile>a:hover .tile-title{color:#8a5f12}
+.tile-desc{margin:0;font-size:15px;line-height:1.55;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile-foot{margin:auto 0 0;padding-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-3)}
+.tile-au{display:inline-flex;align-items:center;gap:7px;color:var(--ink-2);font-weight:500}
+.tile-au img,.tile-au .byline-init{width:24px;height:24px;border-radius:50%;object-fit:cover;font-size:11px}
+.tile-more{margin-left:auto;color:#8a5f12;font-weight:600}
+.tile-more span{display:inline-block;transition:transform .25s var(--ease)}
+.tile>a:hover .tile-more span{transform:translateX(4px)}
+.tiles:not(.tiles-featured) .tile-more{display:none}
+/* uitgelicht */
+.tile-featured>a{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding:0}
+.tile-featured .tile-art{aspect-ratio:4/3}
+.tile-featured .tile-body{padding:0}
+.tile-featured .tile-title{font-size:clamp(28px,3.2vw,40px);line-height:1.1}
+.tile-featured .tile-desc{font-size:17px;-webkit-line-clamp:4}
+.tile-featured .omslag-tegel{width:28%}
+.tile-featured .omslag-tegel .omslag-titel{font-size:clamp(12px,1.5vw,19px)}
+.tile-featured .omslag-tegel .omslag-auteur{font-size:clamp(7px,.75vw,9.5px)}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .tile-featured>a{grid-template-columns:1fr;gap:0}
+  .tile-featured .tile-art{aspect-ratio:16/11}
+  .tile-featured .tile-body{padding-top:18px}
+  .omslag-tegel .omslag-titel,.tile-featured .omslag-tegel .omslag-titel{font-size:13px}
+  .omslag-tegel .omslag-auteur,.tile-featured .omslag-tegel .omslag-auteur{font-size:7px}}
+@media (max-width:600px){.tiles{grid-template-columns:1fr;gap:34px}}
+.uitgelegd-h1{font-size:clamp(44px,6.5vw,76px)!important;line-height:1!important;letter-spacing:-.02em}
+.reviews-head .season-intro{font-size:clamp(17px,1.6vw,20px);max-width:620px}
+@media (max-width:600px){.tile-filter{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(-1 * var(--gutter,20px));padding-right:20px;scrollbar-width:none}
+  .tile-filter::-webkit-scrollbar{display:none}.tile-filter button{flex:none}}
+/* ontdek per thema */
+.thema-strip{margin:72px 0 24px;padding-top:36px;border-top:1px solid var(--line)}
+.thema-strip h2{font-family:var(--serif);font-weight:600;font-size:28px;margin:0 0 20px}
+.thema-strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.thema-strip a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;aspect-ratio:4/5;padding:14px;border-radius:8px;overflow:hidden;color:#fcf5db;text-decoration:none;isolation:isolate;
+  background:radial-gradient(110% 90% at 30% 20%,color-mix(in srgb,var(--tone) 75%,#fcf5db) 0%,var(--tone) 55%,color-mix(in srgb,var(--tone) 60%,#15120f) 100%)}
+.thema-strip a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(21,18,15,.65));z-index:-1}
+.thema-strip-art{position:absolute;inset:0;z-index:-2;transition:transform 1s var(--ease)}
+.thema-strip-art svg{width:100%;height:100%}
+.thema-strip a:hover .thema-strip-art{transform:scale(1.06)}
+.thema-strip-name{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.15}
+.thema-strip-n{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#e0ad4a}
+@media (max-width:980px){.thema-strip ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.thema-strip ul{grid-template-columns:repeat(2,minmax(0,1fr))}.thema-strip a{aspect-ratio:1/1}}

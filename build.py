@@ -301,11 +301,60 @@ def reading_time(md):
 
 
 def article_card(a):
-    return (f'<li><a class="uitleg-card" href="/uitgelegd/{a["slug"]}/">'
-            f'<p class="card-meta"><span>{esc(TYPES.get(a["type"], a["type"]))}</span><span class="sep"></span>'
-            f'<span>{esc(PILLARS[a["pillar"]]["name"])}</span></p>'
-            f'<h3 class="card-title">{esc(a["title"])}</h3><p class="card-desc">{esc(a["description"])}</p>'
-            f'<p class="uitleg-date">{fmt_date(a["date"])} · {reading_time(a["body_md"])} min lezen</p></a></li>')
+    return article_tile(a)
+
+
+def art_spec(a):
+    """Artwork voor een artikel: omslag (boek) > beeld > pijler."""
+    base = dict(PILLAR_ART.get(a["pillar"], {"motif": "fire", "tone": "#6b5f52"}))
+    beeld = {k: v for k, v in (a.get("beeld") or {}).items() if k in ("motif", "tone", "light")}
+    om = {k: v for k, v in (a.get("omslag") or {}).items() if k in ("motif", "tone", "light")}
+    return {**base, **beeld, **(om if a["type"] == "boek" else {})}
+
+
+def art_slot(spec, cls="tile-art-svg"):
+    return (f'<span class="{cls} js-art" data-motif="{esc(spec.get("motif", "fire"))}" data-tone="{esc(spec.get("tone", "#6b5f52"))}"'
+            f'{" data-light=\"1\"" if spec.get("light") else ""}></span>')
+
+
+def short_date(d):
+    m = "jan feb mrt apr mei jun jul aug sep okt nov dec".split()
+    return f"{d.day} {m[d.month - 1]} {d.year}"
+
+
+def article_tile(a, featured=False):
+    """Kaart voor overzichten: artwork in huisstijl (geen deelafbeelding met tekst erin), label, titel, intro, auteur."""
+    spec = art_spec(a)
+    tone = spec.get("tone", "#6b5f52")
+    visual = art_slot(spec)
+    if a["type"] == "boek" and a.get("book"):
+        visual += render_omslag(a).replace('class="omslag"', 'class="omslag omslag-tegel"', 1)
+    elif a["type"] == "cijfers" and a.get("kerncijfer"):
+        visual += f'<span class="tile-cijfer">{esc(str(a["kerncijfer"]))}</span>'
+    au = SITE.get("author") or {}
+    naam = au.get("kort") or au.get("name") or "Uitgelezen"
+    foto = au.get("foto", "")
+    avatar = (f'<img src="{esc(foto)}" alt="" width="24" height="24" loading="lazy">'
+              if foto and (ROOT / foto.lstrip("/")).exists() else f'<span class="byline-init">{esc(naam[0])}</span>')
+    kop = "h2" if featured else "h3"
+    return (f'<li class="tile{" tile-featured" if featured else ""}" data-type="{esc(a["type"])}">'
+            f'<a href="/uitgelegd/{a["slug"]}/">'
+            f'<div class="tile-art" style="--tone:{esc(tone)}" aria-hidden="true">{visual}'
+            f'<span class="tile-type">{esc(TYPES.get(a["type"], a["type"]))}</span></div>'
+            f'<div class="tile-body"><p class="tile-pillar">{esc(PILLARS[a["pillar"]]["name"])}</p>'
+            f'<{kop} class="tile-title">{esc(a["title"])}</{kop}><p class="tile-desc">{esc(a["description"])}</p>'
+            f'<p class="tile-foot"><span class="tile-au">{avatar}{esc(naam)}</span><span>{short_date(a["date"])} · {reading_time(a["body_md"])} min</span>'
+            f'<span class="tile-more">{"Lees het stuk" if featured else "Lees"} <span aria-hidden="true">→</span></span></p></div></a></li>')
+
+
+def tile_grid(arts, featured_first=True):
+    if not arts:
+        return ""
+    if featured_first:
+        first, rest = arts[0], arts[1:]
+        return (f'<ol class="tiles tiles-featured">{article_tile(first, featured=True)}</ol>'
+                + (f'<ol class="tiles">{"".join(article_tile(a) for a in rest)}</ol>' if rest else ""))
+    return f'<ol class="tiles">{"".join(article_tile(a) for a in arts)}</ol>'
 
 
 GRAFIEK_RE = re.compile(r"^```grafiek\s*\n(.*?)\n```\s*$", re.S | re.M)
@@ -369,8 +418,7 @@ def render_omslag(a):
     b = a.get("book") or {}
     art = {**PILLAR_ART.get(a["pillar"], {}), **(a.get("omslag") or {})}
     return (f'<div class="omslag" aria-hidden="true" style="--omslag:{art.get("tone", "#6b5f52")}">'
-            f'<span class="omslag-art" data-motif="{art.get("motif", "fire")}" data-tone="{art.get("tone", "#6b5f52")}"'
-            f'{" data-light=\"1\"" if art.get("light") else ""}></span>'
+            + art_slot(art, "omslag-art") +
             f'<span class="omslag-titel">{esc(b.get("title", ""))}</span>'
             f'<span class="omslag-auteur">{esc(b.get("author", ""))}</span></div>')
 
@@ -537,16 +585,28 @@ def main():
     for a in arts:
         render_article(a, arts, eps_by_pillar, chrome)
 
-    pillar_links = "".join(f'<li><a href="/thema/{p["slug"]}/">{esc(p["name"])}</a></li>' for p in SITE["pillars"])
-    listing = ('<ol class="uitleg-list">' + "".join(article_card(a) for a in arts) + '</ol>') if arts else (
+    def n_stukken(slug):
+        n = sum(1 for a in arts if a["pillar"] == slug)
+        return f"{n} {'stuk' if n == 1 else 'stukken'}" if n else "Binnenkort"
+    thema_strip = ('<section class="thema-strip" aria-labelledby="thema-strip-h"><h2 id="thema-strip-h">Ontdek per thema</h2><ul>' +
+                   "".join(f'<li><a href="/thema/{p["slug"]}/" style="--tone:{PILLAR_ART.get(p["slug"], {}).get("tone", "#6b5f52")}">'
+                           f'{art_slot(PILLAR_ART.get(p["slug"], {}), "thema-strip-art")}'
+                           f'<span class="thema-strip-name">{esc(p["name"])}</span><span class="thema-strip-n">{n_stukken(p["slug"])}</span></a></li>'
+                           for p in SITE["pillars"]) + '</ul></section>')
+    types_present = [t for t in TYPES if any(a["type"] == t for a in arts)]
+    filters = ('<div class="tile-filter" role="group" aria-label="Filter op soort">'
+               '<button type="button" aria-pressed="true" data-filter="alle">Alles</button>' +
+               "".join(f'<button type="button" aria-pressed="false" data-filter="{t}">{esc(TYPES[t])}</button>' for t in types_present) +
+               '</div>') if len(types_present) > 1 else ""
+    listing = (filters + tile_grid(arts)) if arts else (
         '<div class="reviews-empty"><p class="card-meta"><span>Binnenkort</span></p>'
         '<p>Hier verschijnen straks de eerste stukken: boeken, thema\'s en cijfers, helder uitgelegd.</p>'
         '<a class="link-arrow" href="/nieuwsbrief/">Houd me op de hoogte</a></div>')
     main_html = ('<div class="wrap reviews-page"><nav class="crumbs" aria-label="Kruimelpad"><a href="/">Home</a>'
                  '<span aria-hidden="true">/</span><span>Uitgelegd</span></nav><header class="reviews-head">'
-                 '<p class="season-kicker" style="--accent:#8a5f12">Boek · Thema · Cijfers</p><h1>Uitgelegd</h1>'
+                 '<p class="season-kicker" style="--accent:#8a5f12">Boek · Thema · Cijfers</p><h1 class="uitgelegd-h1">Uitgelegd</h1>'
                  '<p class="season-intro">De beste boeken, grote thema\'s en lastige cijfers, helder uitgelegd en vertaald naar Nederland.</p>'
-                 f'<ul class="thema-links">{pillar_links}</ul></header>{listing}</div>')
+                 f'</header>{listing}{thema_strip}</div>')
     page("/uitgelegd/", "Uitgelegd: boeken, thema's en cijfers",
          "Boeken, thema's en cijfers helder uitgelegd en vertaald naar Nederland: samenleving, mentaal welzijn, geld, technologie en werk.",
          main_html, view="list", ld=[crumbs_ld([("Uitgelegd", "/uitgelegd/")])], **chrome)
@@ -559,7 +619,7 @@ def main():
                      f'<span aria-hidden="true">/</span><span>{esc(p["name"])}</span></nav><header class="reviews-head">'
                      f'<p class="season-kicker" style="--accent:#8a5f12">Thema</p><h1>{esc(p["name"])}</h1>'
                      f'<p class="season-intro">{esc(p["intro"])}</p></header>'
-                     + (('<h2 class="thema-h">Uitgelegd</h2><ol class="uitleg-list">' + "".join(article_card(a) for a in pa) + '</ol>') if pa else
+                     + (('<h2 class="thema-h">Uitgelegd</h2>' + tile_grid(pa, featured_first=len(pa) > 2)) if pa else
                         '<p class="thema-empty">De eerste stukken over dit thema verschijnen binnenkort.</p>')
                      + (('<h2 class="thema-h">Afleveringen</h2><ul class="thema-eps">' + "".join(
                          f'<li><a href="/aflevering/{sl}/">{esc(e["title"])}</a> <span>— {esc(e["book"]["title"])}</span></li>' for sl, e in pe) + '</ul>') if pe else "")

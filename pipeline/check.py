@@ -216,6 +216,12 @@ def check(path: Path, others: list[Path], paths: set[str]):
             errs.append(f"tabel '{g.get('titel', '?')}' heeft geen rijen")
     if meta["type"] == "boek" and len(str(meta.get("compliment", "")).split()) < 12:
         errs.append("boekartikel mist 'compliment': 1-2 zinnen over waarom het boek de moeite waard is (bijv. wat het eerlijk of verrassend maakt)")
+    if meta.get("kerncijfer"):
+        kc = re.sub(r"\s", "", str(meta["kerncijfer"]))
+        if len(kc) > 8:
+            errs.append("kerncijfer is te lang voor de tegel (max. 8 tekens, bijv. '4,6%' of '396.000')")
+        if not any(re.sub(r"[^\d,.]", "", kc) and re.sub(r"[^\d,.]", "", kc) in re.sub(r"\s", "", str(c.get("cijfer", ""))) for c in (meta.get("claims") or [])):
+            errs.append("kerncijfer moet ook als claim (met bron) in de frontmatter staan")
     if meta["type"] == "cijfers" and len(str(meta.get("waarom", "")).split()) < 12:
         errs.append("cijferartikel mist 'waarom': 1-2 zinnen over waarom dit onderwerp nu speelt of ertoe doet")
     if meta["type"] == "boek":

@@ -46,6 +46,12 @@
 - **Elk boekartikel** krijgt in de frontmatter een `compliment`: 1-2 zinnen, als een korte, positieve recensie. Benoem wat het boek bijzonder of eerlijk maakt, concreet en specifiek. Voorbeeld voor *Abundance*: "Klein en Thompson schrijven vanuit links, maar zijn het scherpst over hun eigen kamp: zelden lees je zulke eerlijke kritiek op het eigen hachje." Geen holle superlatieven ("meesterwerk", "must-read").
 - **Elk cijferartikel** krijgt een `waarom`: 1-2 zinnen over waarom dit onderwerp nu speelt of ertoe doet (aanleiding, wie het raakt). Daarna volgt het antwoord met de cijfers.
 
+## Kerncijfer (cijferartikelen)
+- Geef elk cijferartikel een `kerncijfer`: het belangrijkste getal, kort (max. 8 tekens, bijv. `4,6%` of `396.000`). Het staat groot op de tegel in het overzicht. Het getal moet ook als `claims`-regel met bron in de frontmatter staan.
+
+## Overzichtspagina
+- De overzichten (/uitgelegd/ en /thema/...) tonen tegels met het artwork van de site; het nieuwste stuk staat groot bovenaan. Je hoeft daar niets voor te doen, behalve: een `description` die als korte teaser werkt (wat leer je, in 1-2 zinnen), een `omslag` bij boeken en een `kerncijfer` bij cijfers.
+
 ## Grafiek- en tabelblok
 Zet in de tekst:
 
@@ -89,6 +95,7 @@ sources:
   - {title: "...", publisher: CBS, url: "https://...", date: "2026-11-01"}
 compliment: "..."             # boek: 1-2 zinnen positieve recensie (verplicht)
 waarom: "..."                 # cijfers: 1-2 zinnen waarom dit speelt (verplicht)
+kerncijfer: "4,6%"            # cijfers: getal groot op de tegel (ook als claim)
 claims:                       # één regel per cijfer in de tekst (wordt niet gepubliceerd)
   - zin: "De zin precies zoals in de tekst, met het cijfer."
     cijfer: "396.000"
