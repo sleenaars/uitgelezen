@@ -1,0 +1,135 @@
+# Contentkalender Uitgelezen — 3 stukken per week (ma/wo/vr, live om ±06:15)
+# Per week: 1 Boek uitgelegd · 1 Thema/Cijfers uitgelegd · 1 lijstje of actueel stuk.
+# status: gepland → concept (PR open) → gepubliceerd   |   wachtrij = 2x afgekeurd, wacht op jou
+# Zoekvolumes zijn (nog) niet bekend: we gebruiken gratis bronnen (Google-suggesties,
+# 'Mensen vragen ook', Google Trends). De wekelijkse taak vult en herijkt deze lijst.
+
+- week: 2027-W01
+  items:
+    - date: 2027-01-04
+      slug: abundance-samenvatting
+      type: boek
+      pillar: samenleving
+      keyword: abundance ezra klein samenvatting
+      intent: informatief (boek begrijpen zonder het te lezen)
+      title_werk: "Abundance van Ezra Klein en Derek Thompson: samenvatting en wat het betekent voor Nederland"
+      book: {title: Abundance, author: Ezra Klein en Derek Thompson, year: 2025}
+      links: [/aflevering/s1-01/, /thema/samenleving/, /seizoen/1/]
+      status: gepland
+    - date: 2027-01-06
+      slug: woningtekort-nederland-cijfers
+      type: cijfers
+      pillar: samenleving
+      keyword: woningtekort nederland
+      intent: informatief (hoe groot is het tekort echt?)
+      title_werk: "Hoe groot is het woningtekort in Nederland? De cijfers uitgelegd"
+      bronnen_hint: [CBS, Ministerie van Volkshuisvesting, ABF Research]
+      links: [/aflevering/s1-01/, /uitgelegd/abundance-samenvatting/, /thema/samenleving/]
+      status: gepland
+    - date: 2027-01-08
+      slug: beste-boeken-over-geld
+      type: thema
+      pillar: geld
+      keyword: beste boeken over geld
+      intent: commercieel-informatief (lijstje)
+      title_werk: "De beste boeken over geld en beleggen, vertaald naar Nederland"
+      ymyl: true
+      links: [/thema/geld/, /uitgelegd/, /series/]
+      status: gepland
+
+- week: 2027-W02
+  items:
+    - date: 2027-01-11
+      slug: build-the-life-you-want-samenvatting
+      type: boek
+      pillar: mentaal-welzijn
+      keyword: build the life you want samenvatting
+      intent: informatief
+      title_werk: "Build the Life You Want (Arthur Brooks): samenvatting en de lessen voor jou"
+      book: {title: Build the Life You Want, author: Arthur C. Brooks en Oprah Winfrey, year: 2023}
+      links: [/aflevering/s1-02/, /thema/mentaal-welzijn/, /seizoen/1/]
+      status: gepland
+    - date: 2027-01-13
+      slug: manosfeer-uitgelegd
+      type: thema
+      pillar: technologie-ai
+      keyword: manosfeer
+      intent: informatief (wat is het, waarom trekt het jongens aan?)
+      title_werk: "Wat is de manosfeer, en waarom spreekt die jonge mannen aan?"
+      links: [/aflevering/s1-02/, /thema/technologie-ai/, /uitgelegd/build-the-life-you-want-samenvatting/]
+      status: gepland
+    - date: 2027-01-15
+      slug: beste-boeken-over-burn-out
+      type: thema
+      pillar: mentaal-welzijn
+      keyword: boeken over burn-out
+      intent: commercieel-informatief (lijstje)
+      title_werk: "De beste boeken over burn-out en stress (en wat je eraan hebt)"
+      ymyl: true
+      links: [/thema/mentaal-welzijn/, /aflevering/s2-01/, /uitgelegd/]
+      status: gepland
+
+- week: 2027-W03   # aflevering 1 (wooncrisis) gaat live op ma 18 januari
+  items:
+    - date: 2027-01-18
+      slug: the-score-nguyen-samenvatting
+      type: boek
+      pillar: werk-gewoontes
+      keyword: the score nguyen samenvatting
+      intent: informatief
+      title_werk: "The Score van C. Thi Nguyen: waarom cijfers ons leven gaan sturen"
+      book: {title: The Score, author: C. Thi Nguyen, year: 2026}
+      links: [/aflevering/s1-03/, /thema/werk-gewoontes/, /seizoen/1/]
+      status: gepland
+    - date: 2027-01-20
+      slug: fire-beweging-nederland
+      type: thema
+      pillar: geld
+      keyword: fire nederland
+      intent: informatief (hoe werkt financiële onafhankelijkheid hier?)
+      title_werk: "FIRE in Nederland: hoe werkt vroeg financieel onafhankelijk worden hier?"
+      ymyl: true
+      links: [/thema/geld/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
+      status: gepland
+    - date: 2027-01-22
+      slug: beste-boeken-over-eenzaamheid
+      type: thema
+      pillar: mentaal-welzijn
+      keyword: boeken over eenzaamheid
+      intent: commercieel-informatief (lijstje)
+      title_werk: "De beste boeken over eenzaamheid, en wat ze zeggen over Nederland"
+      ymyl: true
+      links: [/aflevering/s1-04/, /thema/mentaal-welzijn/, /uitgelegd/beste-boeken-over-burn-out/]
+      status: gepland
+
+- week: 2027-W04
+  items:
+    - date: 2027-01-25
+      slug: stolen-focus-samenvatting
+      type: boek
+      pillar: technologie-ai
+      keyword: stolen focus samenvatting
+      intent: informatief
+      title_werk: "Stolen Focus van Johann Hari: samenvatting en wat je zelf kunt doen"
+      book: {title: Stolen Focus, author: Johann Hari, year: 2022}
+      links: [/aflevering/s1-07/, /thema/technologie-ai/, /seizoen/1/]
+      status: gepland
+    - date: 2027-01-27
+      slug: schermtijd-jongeren-cijfers
+      type: cijfers
+      pillar: technologie-ai
+      keyword: schermtijd jongeren cijfers
+      intent: informatief
+      title_werk: "Hoeveel tijd zitten Nederlandse jongeren op hun scherm? De cijfers"
+      bronnen_hint: [CBS, Trimbos-instituut, RIVM]
+      links: [/uitgelegd/stolen-focus-samenvatting/, /thema/technologie-ai/, /aflevering/s1-07/]
+      status: gepland
+    - date: 2027-01-29
+      slug: polarisatie-uitgelegd
+      type: thema
+      pillar: samenleving
+      keyword: polarisatie
+      intent: informatief (wat is het, hoe werkt wij-zij-denken?)
+      title_werk: "Polarisatie uitgelegd: zo ontstaat wij-tegen-zij (en zo doorbreek je het)"
+      links: [/aflevering/s1-06/, /thema/samenleving/, /uitgelegd/manosfeer-uitgelegd/]
+      status: gepland

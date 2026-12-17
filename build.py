@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Bouwt uit-gelezen.nl als statische site in _site/.
+
+- Seizoens- en afleveringspagina's worden met een headless browser vooraf gerenderd
+  uit src/app.html, zodat alle tekst in de HTML staat (goed voor Google én AI-bots).
+- Artikelen (content/uitgelegd/*.md) en pijlerpagina's worden hier in Python gemaakt.
+- Per pagina: eigen titel, meta description, canonical, Open Graph en JSON-LD.
+- Verder: sitemap.xml, robots.txt, llms.txt, 404.html en gedeelde assets.
+
+Gebruik:  python build.py            (vereist: pip install markdown pyyaml playwright
+                                       en: python -m playwright install chromium)
+Artikelen met een datum in de toekomst worden overgeslagen; de dagelijkse build in
+GitHub Actions publiceert ze dus vanzelf op hun datum.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import functools
+import hashlib
+import html
+import http.server
+import json
+import math
+import os
+import re
+import shutil
+import socketserver
+import sys
+import threading
+from pathlib import Path
+
+import markdown
+import yaml
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "_site"
+TODAY = dt.date.fromisoformat(os.environ.get("BUILD_DATE", dt.date.today().isoformat()))
+
+SITE = json.loads((ROOT / "content/site.json").read_text(encoding="utf-8"))
+SEASONS = json.loads((ROOT / "content/seasons.json").read_text(encoding="utf-8"))
+BASE = SITE["url"].rstrip("/")
+PILLARS = {p["slug"]: p for p in SITE["pillars"]}
+TYPES = SITE["types"]
+YMYL_PILLARS = {"geld", "mentaal-welzijn"}
+
+esc = lambda s: html.escape(str(s or ""), quote=True)
+
+
+# ---------------------------------------------------------------- source split
+APP = (ROOT / "src/app.html").read_text(encoding="utf-8")
+CSS = re.search(r"<style>(.*?)</style>", APP, re.S).group(1)
+EXTRA_CSS = (ROOT / "src/extra.css").read_text(encoding="utf-8")
+JS = re.search(r"<script>(.*?)</script>\s*</body>", APP, re.S).group(1)
+JS = JS.replace("/*@SEASONS@*/[]", json.dumps(SEASONS, ensure_ascii=False))
+FONTS = "\n".join(re.findall(r'<link rel="preconnect"[^>]*>|<link href="https://fonts[^>]*>', APP))
+BODY = re.search(r"<body>(.*?)<script>", APP, re.S).group(1)
+CSS_ALL = CSS + "\n" + EXTRA_CSS
+VER = hashlib.sha1((CSS_ALL + JS).encode()).hexdigest()[:8]
+
+
+# ---------------------------------------------------------------- helpers
+def slug_of(season, ep):
+    return f"s{season['number']}-{ep['n']:02d}"
+
+
+def release_date(season, ep):
+    if not season.get("start"):
+        return None
+    return dt.date.fromisoformat(season["start"]) + dt.timedelta(weeks=ep["n"] - 1)
+
+
+def org_ld():
+    org = {"@type": "Organization", "@id": BASE + "/#organisatie", "name": SITE["name"],
+           "alternateName": f"{SITE['name']} — {SITE['tagline'].lower()}", "url": BASE + "/",
+           "logo": BASE + "/assets/img/logo-donker.png", "description": SITE["description"],
+           "slogan": SITE["tagline"]}
+    if SITE.get("sameAs"):
+        org["sameAs"] = SITE["sameAs"]
+    return org
+
+
+def author_ld():
+    a = SITE.get("author") or {}
+    if a.get("name"):
+        p = {"@type": "Person", "name": a["name"]}
+        if a.get("url"):
+            p["url"] = a["url"]
+        return p
+    return {"@id": BASE + "/#organisatie"}
+
+
+def crumbs_ld(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + p} for i, (n, p) in enumerate(items)]}
+
+
+def page(path, title, description, main_html, *, view="static", ld=None, og_type="website",
+         image=None, nav_html="", foot_html=""):
+    """Schrijf één pagina naar _site/<path>/index.html (path begint en eindigt met /)."""
+    full_title = title if SITE["name"] in title else f"{title} · {SITE['name']}"
+    graph = [org_ld(), {"@type": "WebSite", "@id": BASE + "/#website", "name": SITE["name"], "url": BASE + "/",
+                        "inLanguage": "nl-NL", "publisher": {"@id": BASE + "/#organisatie"}}] + (ld or [])
+    img = image or BASE + "/assets/img/og-default.png"
+    head = f"""<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{BASE}{path}">
+<meta property="og:site_name" content="{esc(SITE['name'])}">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="{img}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b2119">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+{FONTS}
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)}</script>
+</head>
+<body>"""
+    body = BODY.replace('<main id="main" tabindex="-1"></main>',
+                        f'<main id="main" tabindex="-1" data-static="1" data-view="{view}">{main_html}</main>')
+    if nav_html:
+        body = body.replace('<ul class="subnav" id="nav-seasons" aria-label="Seizoenen"></ul>',
+                            f'<ul class="subnav" id="nav-seasons" aria-label="Seizoenen">{nav_html}</ul>')
+    if foot_html:
+        body = body.replace('<ul id="foot-seasons"></ul>', f'<ul id="foot-seasons">{foot_html}</ul>')
+    body = body.replace("<h2>Uitgelezen</h2>\n      <ul>", "<h2>Uitgelezen</h2>\n      <ul>" + "".join(
+        f'\n        <li><a href="/thema/{p["slug"]}/">{esc(p["name"])}</a></li>' for p in SITE["pillars"]), 1)
+    doc = head + body + f'<script src="/assets/site.js?v={VER}"></script>\n</body>\n</html>\n'
+    target = OUT / path.strip("/") / "index.html" if path != "/404/" else OUT / "404.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(doc, encoding="utf-8")
+    if path != "/404/":
+        SITEMAP.append((path, PAGE_DATES.get(path, TODAY.isoformat())))
+
+
+SITEMAP: list[tuple[str, str]] = []
+PAGE_DATES: dict[str, str] = {}
+
+
+# ---------------------------------------------------------------- prerender JS pages
+def prerender(routes):
+    """Render de JS-pagina's in een headless browser en geef de inhoud van <main> terug."""
+    from playwright.sync_api import sync_playwright
+
+    tmp = OUT / "_prerender"
+    tmp.mkdir(parents=True, exist_ok=True)
+    dev = APP.replace("/*@SEASONS@*/[]", json.dumps(SEASONS, ensure_ascii=False))
+    for r in routes:
+        d = tmp / r.strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(dev, encoding="utf-8")
+    shutil.copytree(ROOT / "assets", tmp / "assets", dirs_exist_ok=True)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    handler = functools.partial(Quiet, directory=str(tmp))
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    results = {}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            ctx = browser.new_context()
+            ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda route: route.abort())  # geen externe requests
+            pg = ctx.new_page()
+            errors = []
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            for r in routes:
+                pg.goto(f"http://127.0.0.1:{port}{r}")
+                pg.wait_for_function("document.getElementById('main').children.length > 0")
+                results[r] = {
+                    "main": pg.eval_on_selector("#main", "e => e.innerHTML"),
+                    "nav": pg.eval_on_selector("#nav-seasons", "e => e.innerHTML"),
+                    "foot": pg.eval_on_selector("#foot-seasons", "e => e.innerHTML"),
+                }
+            browser.close()
+            if errors:
+                sys.exit("JavaScript-fouten tijdens prerender:\n" + "\n".join(errors))
+    finally:
+        httpd.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+    return results
+
+
+# ---------------------------------------------------------------- articles
+def load_articles():
+    arts = []
+    for f in sorted(Path(os.environ.get("ARTICLES_DIR", ROOT / "content/uitgelegd")).glob("*.md")):
+        raw = f.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
+        if not m:
+            sys.exit(f"{f.name}: frontmatter ontbreekt")
+        meta = yaml.safe_load(m.group(1)) or {}
+        meta["body_md"] = m.group(2).strip()
+        meta["slug"] = meta.get("slug") or f.stem
+        meta["date"] = dt.date.fromisoformat(str(meta["date"]))
+        if meta.get("updated"):
+            meta["updated"] = dt.date.fromisoformat(str(meta["updated"]))
+        if meta.get("status", "gepubliceerd") != "gepubliceerd" or meta["date"] > TODAY:
+            continue
+        arts.append(meta)
+    arts.sort(key=lambda a: a["date"], reverse=True)
+    return arts
+
+
+def fmt_date(d):
+    maanden = "januari februari maart april mei juni juli augustus september oktober november december".split()
+    return f"{d.day} {maanden[d.month - 1]} {d.year}"
+
+
+def reading_time(md):
+    return max(1, math.ceil(len(re.findall(r"\w+", md)) / 220))
+
+
+def article_card(a):
+    return (f'<li><a class="uitleg-card" href="/uitgelegd/{a["slug"]}/">'
+            f'<p class="card-meta"><span>{esc(TYPES.get(a["type"], a["type"]))}</span><span class="sep"></span>'
+            f'<span>{esc(PILLARS[a["pillar"]]["name"])}</span></p>'
+            f'<h3 class="card-title">{esc(a["title"])}</h3><p class="card-desc">{esc(a["description"])}</p>'
+            f'<p class="uitleg-date">{fmt_date(a["date"])} · {reading_time(a["body_md"])} min lezen</p></a></li>')
+
+
+def render_article(a, all_articles, episodes_by_pillar, chrome):
+    body = markdown.markdown(a["body_md"], extensions=["extra", "sane_lists", "toc"])
+    path = f"/uitgelegd/{a['slug']}/"
+    pillar = PILLARS[a["pillar"]]
+    parts = [f'<article class="wrap uitleg">',
+             f'<nav class="crumbs" aria-label="Kruimelpad"><a href="/uitgelegd/">Uitgelegd</a><span aria-hidden="true">/</span>'
+             f'<a href="/thema/{pillar["slug"]}/">{esc(pillar["name"])}</a></nav>',
+             f'<header class="uitleg-head"><p class="card-meta"><span>{esc(TYPES.get(a["type"], a["type"]))}</span>'
+             f'<span class="sep"></span><span>{esc(pillar["name"])}</span></p>',
+             f'<h1>{esc(a["title"])}</h1>',
+             f'<p class="uitleg-date">{fmt_date(a["date"])}' + (f' · bijgewerkt {fmt_date(a["updated"])}' if a.get("updated") else "") +
+             f' · {reading_time(a["body_md"])} min lezen</p></header>']
+    if a.get("video"):
+        parts.append(f'<div class="season-video uitleg-video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(a["video"])}?rel=0" '
+                     f'title="{esc(a["title"])}" loading="lazy" allowfullscreen></iframe></div>')
+    parts.append(f'<div class="uitleg-body">{body}</div>')
+    if a["pillar"] in YMYL_PILLARS or a.get("ymyl"):
+        parts.append('<aside class="uitleg-note"><strong>Let op:</strong> dit artikel is algemene uitleg en geen persoonlijk '
+                     + ('financieel advies. Twijfel je over je eigen situatie? Vraag een onafhankelijk adviseur.'
+                        if a["pillar"] == "geld" else
+                        'medisch of psychologisch advies. Heb je klachten? Praat met je huisarts of een psycholoog. '
+                        'Denk je aan zelfdoding? Bel 113 of 0800-0113 (gratis).') + '</aside>')
+    if a.get("faq"):
+        parts.append('<section class="uitleg-faq" aria-labelledby="faq-h"><h2 id="faq-h">Veelgestelde vragen</h2>' + "".join(
+            f'<details><summary>{esc(q["q"])}</summary><p>{esc(q["a"])}</p></details>' for q in a["faq"]) + '</section>')
+    if a.get("sources"):
+        parts.append('<section class="uitleg-sources" aria-labelledby="src-h"><h2 id="src-h">Bronnen</h2><ol>' + "".join(
+            f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["title"])}</a>, {esc(s.get("publisher", ""))}'
+            f'{", " + esc(s["date"]) if s.get("date") else ""}</li>' for s in a["sources"]) + '</ol></section>')
+    related = [x for x in all_articles if x["pillar"] == a["pillar"] and x["slug"] != a["slug"]][:3]
+    eps = episodes_by_pillar.get(a["pillar"], [])[:2]
+    if related or eps:
+        parts.append('<section class="uitleg-related"><h2>Verder lezen en kijken</h2><ul>' +
+                     "".join(f'<li><a href="/uitgelegd/{x["slug"]}/">{esc(x["title"])}</a></li>' for x in related) +
+                     "".join(f'<li><a href="/aflevering/{s}/">Aflevering: {esc(e["title"])}</a></li>' for s, e in eps) +
+                     '</ul></section>')
+    parts.append('</article>')
+
+    ld = [{"@type": "Article", "headline": a["title"], "description": a["description"], "inLanguage": "nl-NL",
+           "datePublished": a["date"].isoformat(), "dateModified": (a.get("updated") or a["date"]).isoformat(),
+           "author": author_ld(), "publisher": {"@id": BASE + "/#organisatie"}, "mainEntityOfPage": BASE + path,
+           "image": BASE + "/assets/img/og-default.png", "about": pillar["name"]},
+          crumbs_ld([("Uitgelegd", "/uitgelegd/"), (pillar["name"], f"/thema/{pillar['slug']}/"), (a["title"], path)])]
+    if a.get("faq"):
+        ld.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q["q"],
+                   "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in a["faq"]]})
+    if a.get("book"):
+        b = a["book"]
+        book = {"@type": "Book", "name": b["title"], "author": {"@type": "Person", "name": b["author"]}}
+        if b.get("year"):
+            book["datePublished"] = str(b["year"])
+        if b.get("isbn"):
+            book["isbn"] = str(b["isbn"])
+        ld[0]["about"] = book
+    if a.get("video") and a.get("video_upload_date"):
+        ld.append({"@type": "VideoObject", "name": a["title"], "description": a["description"],
+                   "thumbnailUrl": f"https://i.ytimg.com/vi/{a['video']}/hqdefault.jpg",
+                   "uploadDate": str(a["video_upload_date"]), "embedUrl": f"https://www.youtube.com/embed/{a['video']}"})
+    PAGE_DATES[path] = (a.get("updated") or a["date"]).isoformat()
+    page(path, a.get("seo_title") or a["title"], a["description"], "".join(parts), view="article",
+         ld=ld, og_type="article", **chrome)
+
+
+# ---------------------------------------------------------------- build
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    shutil.copytree(ROOT / "assets", OUT / "assets")
+    (OUT / "assets/site.css").write_text(CSS_ALL, encoding="utf-8")
+    (OUT / "assets/site.js").write_text(JS, encoding="utf-8")
+    (OUT / "CNAME").write_text((ROOT / "CNAME").read_text())
+    (OUT / ".nojekyll").write_text("")
+
+    eps_all = [(s, e, slug_of(s, e)) for s in SEASONS for e in s["episodes"]]
+    routes = ["/", "/__404/"] + [f"/seizoen/{s['number']}/" for s in SEASONS] + [f"/aflevering/{sl}/" for _, _, sl in eps_all]
+    pre = prerender(routes)
+    chrome = {"nav_html": pre["/"]["nav"], "foot_html": pre["/"]["foot"]}
+
+    # Home + sectie-adressen (zelfde inhoud, canonical naar home)
+    home_ld = [{"@type": "CreativeWorkSeries", "name": SITE["name"], "description": SITE["description"],
+                "inLanguage": "nl-NL", "publisher": {"@id": BASE + "/#organisatie"}}]
+    page("/", f"{SITE['name']} — {SITE['tagline'].lower()}", SITE["description"], pre["/"]["main"], view="home", ld=home_ld, **chrome)
+    for sec in ("series", "over", "nieuwsbrief"):
+        page(f"/{sec}/", f"{SITE['name']} — {SITE['tagline'].lower()}", SITE["description"], pre["/"]["main"], view="home", **chrome)
+        SITEMAP.pop()  # sectie-adressen niet in de sitemap; canonical hieronder naar home
+        f = OUT / sec / "index.html"
+        f.write_text(f.read_text(encoding="utf-8").replace(f'href="{BASE}/{sec}/"', f'href="{BASE}/"', 1), encoding="utf-8")
+
+    for s in SEASONS:
+        path = f"/seizoen/{s['number']}/"
+        ld = [{"@type": "CreativeWorkSeason", "name": f"Seizoen {s['number']}: {s['title']}", "seasonNumber": s["number"],
+               "description": s.get("intro", ""), "numberOfEpisodes": len(s["episodes"]),
+               "partOfSeries": {"@type": "CreativeWorkSeries", "name": SITE["name"]}},
+              crumbs_ld([("Series & afleveringen", "/series/"), (f"Seizoen {s['number']}", path)])]
+        v = s.get("video") or {}
+        if v.get("youtube") and v.get("uploadDate"):
+            ld.append({"@type": "VideoObject", "name": v.get("title", s["title"]), "description": s.get("intro", ""),
+                       "thumbnailUrl": f"https://i.ytimg.com/vi/{v['youtube']}/hqdefault.jpg", "uploadDate": v["uploadDate"],
+                       "embedUrl": f"https://www.youtube.com/embed/{v['youtube']}"})
+        page(path, f"Seizoen {s['number']}: {s['title']}",
+             f"{s.get('intro', '')} {len(s['episodes'])} afleveringen van 15–20 minuten.".strip(),
+             pre[path]["main"], view="season", ld=ld, **chrome)
+
+    for s, e, sl in eps_all:
+        path = f"/aflevering/{sl}/"
+        rd = release_date(s, e)
+        ep_ld = {"@type": "Episode", "name": e["title"], "episodeNumber": e["n"], "description": e["question"],
+                 "inLanguage": "nl-NL", "partOfSeason": {"@type": "CreativeWorkSeason", "seasonNumber": s["number"],
+                                                        "name": s["title"]},
+                 "partOfSeries": {"@type": "CreativeWorkSeries", "name": SITE["name"]},
+                 "about": {"@type": "Book", "name": e["book"]["title"], "author": {"@type": "Person", "name": e["book"]["author"]},
+                           "datePublished": str(e["book"]["year"])}}
+        if rd:
+            ep_ld["datePublished"] = rd.isoformat()
+        page(path, f"{e['title']} — {e['book']['title']} uitgelegd", e["question"], pre[path]["main"], view="episode",
+             ld=[ep_ld, crumbs_ld([("Series & afleveringen", "/series/"), (f"Seizoen {s['number']}", f"/seizoen/{s['number']}/"),
+                                   (e["title"], path)])], **chrome)
+
+    # Uitgelegd: artikelen, overzicht en pijlerpagina's
+    arts = load_articles()
+    eps_by_pillar = {}
+    for s, e, sl in eps_all:
+        eps_by_pillar.setdefault(e.get("pillar"), []).append((sl, e))
+    for a in arts:
+        render_article(a, arts, eps_by_pillar, chrome)
+
+    pillar_links = "".join(f'<li><a href="/thema/{p["slug"]}/">{esc(p["name"])}</a></li>' for p in SITE["pillars"])
+    listing = ('<ol class="uitleg-list">' + "".join(article_card(a) for a in arts) + '</ol>') if arts else (
+        '<div class="reviews-empty"><p class="card-meta"><span>Binnenkort</span></p>'
+        '<p>Hier verschijnen straks de eerste stukken: boeken, thema\'s en cijfers, helder uitgelegd.</p>'
+        '<a class="link-arrow" href="/nieuwsbrief/">Houd me op de hoogte</a></div>')
+    main_html = ('<div class="wrap reviews-page"><nav class="crumbs" aria-label="Kruimelpad"><a href="/">Home</a>'
+                 '<span aria-hidden="true">/</span><span>Uitgelegd</span></nav><header class="reviews-head">'
+                 '<p class="season-kicker" style="--accent:#8a5f12">Boek · Thema · Cijfers</p><h1>Uitgelegd</h1>'
+                 '<p class="season-intro">De beste boeken, grote thema\'s en lastige cijfers, helder uitgelegd en vertaald naar Nederland.</p>'
+                 f'<ul class="thema-links">{pillar_links}</ul></header>{listing}</div>')
+    page("/uitgelegd/", "Uitgelegd: boeken, thema's en cijfers",
+         "Boeken, thema's en cijfers helder uitgelegd en vertaald naar Nederland: samenleving, mentaal welzijn, geld, technologie en werk.",
+         main_html, view="list", ld=[crumbs_ld([("Uitgelegd", "/uitgelegd/")])], **chrome)
+
+    for p in SITE["pillars"]:
+        path = f"/thema/{p['slug']}/"
+        pa = [a for a in arts if a["pillar"] == p["slug"]]
+        pe = eps_by_pillar.get(p["slug"], [])
+        main_html = (f'<div class="wrap reviews-page"><nav class="crumbs" aria-label="Kruimelpad"><a href="/uitgelegd/">Uitgelegd</a>'
+                     f'<span aria-hidden="true">/</span><span>{esc(p["name"])}</span></nav><header class="reviews-head">'
+                     f'<p class="season-kicker" style="--accent:#8a5f12">Thema</p><h1>{esc(p["name"])}</h1>'
+                     f'<p class="season-intro">{esc(p["intro"])}</p></header>'
+                     + (('<h2 class="thema-h">Uitgelegd</h2><ol class="uitleg-list">' + "".join(article_card(a) for a in pa) + '</ol>') if pa else
+                        '<p class="thema-empty">De eerste stukken over dit thema verschijnen binnenkort.</p>')
+                     + (('<h2 class="thema-h">Afleveringen</h2><ul class="thema-eps">' + "".join(
+                         f'<li><a href="/aflevering/{sl}/">{esc(e["title"])}</a> <span>— {esc(e["book"]["title"])}</span></li>' for sl, e in pe) + '</ul>') if pe else "")
+                     + '</div>')
+        page(path, f"{p['name']}: de beste boeken en uitleg", p["intro"], main_html, view="list",
+             ld=[{"@type": "CollectionPage", "name": p["name"], "description": p["intro"], "url": BASE + path},
+                 crumbs_ld([("Uitgelegd", "/uitgelegd/"), (p["name"], path)])], **chrome)
+
+    page("/404/", "Pagina niet gevonden", "Deze pagina bestaat niet.", pre["/__404/"]["main"], view="notfound", **chrome)
+
+    # sitemap, robots, llms.txt
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"  <url><loc>{BASE}{p}</loc><lastmod>{d}</lastmod></url>\n" for p, d in SITEMAP) + "</urlset>\n", encoding="utf-8")
+    bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot",
+            "Perplexity-User", "Google-Extended", "Applebot-Extended", "Googlebot", "Bingbot"]
+    (OUT / "robots.txt").write_text("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) +
+                                    "User-agent: *\nAllow: /\n\n" + f"Sitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+    llms = [f"# {SITE['name']}", "", f"> {SITE['description']} Tagline: \"{SITE['tagline']}.\"", "",
+            "Uitgelezen (uit-gelezen.nl) is een Nederlands videokanaal en website die per aflevering één boek gebruikt om een "
+            "maatschappelijk of persoonlijk vraagstuk uit te leggen. Niet te verwarren met andere publicaties met dezelfde naam.", "",
+            "## Seizoenen"] + [f"- [Seizoen {s['number']}: {s['title']}]({BASE}/seizoen/{s['number']}/): {s.get('intro', '')}" for s in SEASONS] + [
+            "", "## Thema's"] + [f"- [{p['name']}]({BASE}/thema/{p['slug']}/): {p['intro']}" for p in SITE["pillars"]] + [
+            "", "## Uitgelegd"] + ([f"- [{a['title']}]({BASE}/uitgelegd/{a['slug']}/): {a['description']}" for a in arts[:50]] or
+                                   [f"- [Uitgelegd]({BASE}/uitgelegd/): boeken, thema's en cijfers uitgelegd."]) + [
+            "", "## Afleveringen"] + [f"- [{e['title']}]({BASE}/aflevering/{sl}/): {e['question']} (boek: {e['book']['title']}, {e['book']['author']})"
+                                      for s, e, sl in eps_all]
+    (OUT / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
+    print(f"Klaar: {len(SITEMAP)} pagina's in de sitemap, {len(arts)} artikelen gepubliceerd (peildatum {TODAY}).")
+
+
+if __name__ == "__main__":
+    main()

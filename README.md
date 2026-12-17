@@ -1,7 +1,9 @@
 # Uitgelezen
 
-Website van [uit-gelezen.nl](https://uit-gelezen.nl): grote boeken, vertaald naar heldere video's van 15 tot 20 minuten.
+Website van [uit-gelezen.nl](https://uit-gelezen.nl): de beste boeken over hoe de wereld en jijzelf werken, vertaald naar Nederland.
 
-- Elke pagina (home, seizoenen, afleveringen, boekreviews) is een map met hetzelfde `index.html`; het script in de pagina toont de juiste inhoud op basis van het adres.
-- Seizoenen, afleveringen en reviews staan als data bovenin het script (`SEASONS`, `REVIEWS`).
-- Gehost via GitHub Pages; het domein staat in `CNAME`.
+- `build.py` bouwt de statische site in `_site/` (vooraf gerenderde HTML, SEO/GEO-metadata, sitemap, robots.txt, llms.txt).
+- GitHub Actions bouwt en publiceert bij elke wijziging en elke ochtend (`.github/workflows/publiceer.yml`).
+- De contentpipeline staat in `pipeline/`: zie **[pipeline/HANDLEIDING.md](pipeline/HANDLEIDING.md)**.
+
+De mappen `aflevering/`, `seizoen/` enz. en `index.html` in de hoofdmap zijn de oude handmatige versie; ze verdwijnen zodra GitHub Pages op "GitHub Actions" staat.

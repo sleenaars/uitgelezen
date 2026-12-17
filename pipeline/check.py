@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Kwaliteitspoorten voor Uitgelezen-artikelen. Draait vóór elke publicatie.
+
+Gebruik:  python pipeline/check.py content/uitgelegd/mijn-artikel.md [meer.md ...]
+          python pipeline/check.py --alles
+Exitcode 0 = alles geslaagd, 1 = minstens één stuk faalt (zie de melding per regel).
+
+Wat automatisch gecontroleerd wordt (de inhoudelijke feitencheck doet de schrijftaak zelf,
+tegen live bronnen; dit script bewaakt de harde regels):
+  - frontmatter compleet; type, pijler en slug geldig; datum geldig
+  - SEO: seo_title ≤ 60 tekens met het zoekwoord vooraan, description 120–160 tekens
+  - antwoord-eerst: eerste alinea 1–3 zinnen en noemt het onderwerp
+  - structuur: ≥ 3 H2's, waarvan de meeste als vraag; FAQ met ≥ 3 vragen
+  - lengte 900–2.600 woorden; gemiddelde zinslengte ≤ 22 woorden
+  - ≥ 3 interne links naar bestaande pagina's; ≥ 2 externe bronnen met datum
+  - cijfers in de tekst → er moeten bronnen met datum zijn
+  - hooguit één citaat (blockquote) en dat citaat ≤ 40 woorden
+  - boekartikelen: boekgegevens compleet
+  - geen kannibalisatie: geen ander artikel met hetzelfde zoekwoord of bijna dezelfde titel
+  - geen duplicaat: < 25% overlap (5-woordreeksen) met andere artikelen
+  - geen clickbait-woorden in titels
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+ART_DIR = ROOT / "content/uitgelegd"
+SITE = json.loads((ROOT / "content/site.json").read_text(encoding="utf-8"))
+SEASONS = json.loads((ROOT / "content/seasons.json").read_text(encoding="utf-8"))
+PILLARS = {p["slug"] for p in SITE["pillars"]}
+TYPES = set(SITE["types"])
+CLICKBAIT = ["schokkend", "je gelooft nooit", "dit moet je", "ongelooflijk", "geheim dat", "niemand vertelt",
+             "nummer 7", "verbijsterend", "must-read", "shocking"]
+
+
+def parse(path: Path):
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
+    if not m:
+        return None, raw
+    return (yaml.safe_load(m.group(1)) or {}), m.group(2).strip()
+
+
+def known_paths():
+    paths = {"/", "/uitgelegd/", "/series/", "/over/", "/nieuwsbrief/"}
+    paths |= {f"/thema/{p}/" for p in PILLARS}
+    for s in SEASONS:
+        paths.add(f"/seizoen/{s['number']}/")
+        paths |= {f"/aflevering/s{s['number']}-{e['n']:02d}/" for e in s["episodes"]}
+    for f in ART_DIR.glob("*.md"):
+        meta, _ = parse(f)
+        if meta:
+            paths.add(f"/uitgelegd/{meta.get('slug') or f.stem}/")
+    return paths
+
+
+def words(text):
+    return re.findall(r"[A-Za-zÀ-ÿ0-9']+", text.lower())
+
+
+def shingles(text, n=5):
+    w = words(text)
+    return {" ".join(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
+
+
+def plain(md):
+    md = re.sub(r"```.*?```", " ", md, flags=re.S)
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    return re.sub(r"[#>*_`|-]", " ", md)
+
+
+def check(path: Path, others: list[Path], paths: set[str]):
+    errs, warns = [], []
+    meta, body = parse(path)
+    if meta is None:
+        return ["geen frontmatter (--- ... ---) gevonden"], []
+    req = ["title", "seo_title", "description", "type", "pillar", "date", "keyword", "faq", "sources"]
+    for k in req:
+        if not meta.get(k):
+            errs.append(f"veld ontbreekt: {k}")
+    if errs:
+        return errs, warns
+    slug = meta.get("slug") or path.stem
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug) or len(slug) > 70:
+        errs.append(f"slug '{slug}' moet kort zijn, kleine letters, cijfers en streepjes")
+    if meta["type"] not in TYPES:
+        errs.append(f"type '{meta['type']}' moet een van {sorted(TYPES)} zijn")
+    if meta["pillar"] not in PILLARS:
+        errs.append(f"pijler '{meta['pillar']}' moet een van {sorted(PILLARS)} zijn")
+    try:
+        dt.date.fromisoformat(str(meta["date"]))
+    except ValueError:
+        errs.append("date moet JJJJ-MM-DD zijn")
+
+    kw = str(meta["keyword"]).lower()
+    st = str(meta["seo_title"])
+    if len(st) > 60:
+        errs.append(f"seo_title is {len(st)} tekens (max 60)")
+    if kw.split()[0] not in st.lower()[: max(25, len(kw) + 10)]:
+        warns.append("zoekwoord staat niet vooraan in seo_title")
+    d = str(meta["description"])
+    if not 120 <= len(d) <= 160:
+        errs.append(f"description is {len(d)} tekens (120–160)")
+    for t in (meta["title"], st):
+        if any(c in t.lower() for c in CLICKBAIT) or t.count("!") > 0:
+            errs.append(f"clickbait-taal in titel: '{t}'")
+
+    paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+    first = next((p for p in paras if not p.startswith(("#", ">", "-", "*", "|"))), "")
+    sents = [s for s in re.split(r"(?<=[.!?])\s+", plain(first).strip()) if s]
+    if not 1 <= len(sents) <= 3:
+        errs.append(f"antwoord-eerst: eerste alinea heeft {len(sents)} zinnen (1–3)")
+    if not set(words(kw)) & set(words(first)):
+        warns.append("eerste alinea noemt het zoekwoord niet")
+
+    h2 = re.findall(r"^## (.+)$", body, re.M)
+    if len(h2) < 3:
+        errs.append(f"{len(h2)} H2's (minimaal 3)")
+    elif sum(h.strip().endswith("?") for h in h2) < len(h2) / 2:
+        errs.append("minder dan de helft van de H2's is een echte vraag")
+    if re.search(r"^# ", body, re.M):
+        errs.append("gebruik geen H1 in de tekst; de titel is de H1")
+    faq = meta.get("faq") or []
+    if len(faq) < 3 or not all(isinstance(q, dict) and q.get("q") and q.get("a") for q in faq):
+        errs.append("FAQ moet ≥ 3 items hebben met q en a")
+
+    text = plain(body)
+    n = len(words(text))
+    if not 900 <= n <= 2600:
+        errs.append(f"{n} woorden (900–2.600)")
+    all_s = [s for s in re.split(r"(?<=[.!?])\s+", text) if len(words(s)) > 2]
+    avg = sum(len(words(s)) for s in all_s) / max(1, len(all_s))
+    if avg > 22:
+        errs.append(f"gemiddelde zinslengte {avg:.0f} woorden (max 22): schrijf korter")
+
+    links = re.findall(r"\]\((/[^)\s]*)\)", body)
+    internal = {l if l.endswith("/") else l + "/" for l in links}
+    bad = [l for l in internal if l not in paths]
+    if bad:
+        errs.append(f"interne links naar niet-bestaande pagina's: {bad}")
+    if len(internal - set(bad)) < 3:
+        errs.append(f"{len(internal - set(bad))} geldige interne links (minimaal 3)")
+    srcs = meta.get("sources") or []
+    good_src = [s for s in srcs if isinstance(s, dict) and str(s.get("url", "")).startswith("http") and s.get("date")]
+    if len(good_src) < 2:
+        errs.append("minimaal 2 bronnen met url en datum nodig")
+    if re.search(r"\b\d{1,3}([.,]\d+)?\s?(%|procent|miljoen|miljard|duizend)", text) and len(good_src) < 2:
+        errs.append("er staan cijfers in de tekst zonder voldoende bronnen")
+
+    quotes = re.findall(r"^> (.+)$", body, re.M)
+    if len(quotes) > 1:
+        errs.append(f"{len(quotes)} citaten (max 1)")
+    if quotes and len(words(quotes[0])) > 40:
+        errs.append("citaat is langer dan 40 woorden")
+    if meta["type"] == "boek":
+        b = meta.get("book") or {}
+        if not (b.get("title") and b.get("author") and b.get("year")):
+            errs.append("boekartikel mist book.title, book.author of book.year")
+
+    mine = shingles(text)
+    for o in others:
+        om, ob = parse(o)
+        if not om:
+            continue
+        if str(om.get("keyword", "")).lower() == kw:
+            errs.append(f"kannibalisatie: {o.name} heeft hetzelfde zoekwoord '{kw}'")
+        a, b = set(words(meta["title"])), set(words(om.get("title", "")))
+        if a and len(a & b) / len(a | b) > 0.7:
+            errs.append(f"titel lijkt te veel op {o.name}")
+        theirs = shingles(plain(ob))
+        if mine and theirs and len(mine & theirs) / len(mine) > 0.25:
+            errs.append(f"duplicaat: >25% overlap met {o.name}")
+    return errs, warns
+
+
+def main(argv):
+    if argv[1:] == ["--alles"]:
+        files = sorted(ART_DIR.glob("*.md"))
+        if not files:
+            print("Nog geen artikelen om te controleren.")
+            return 0
+    else:
+        files = [Path(a) for a in argv[1:]]
+    if not files:
+        print(__doc__)
+        return 0
+    paths = known_paths()
+    failed = 0
+    for f in files:
+        others = [o for o in ART_DIR.glob("*.md") if o.resolve() != f.resolve()]
+        errs, warns = check(f, others, paths)
+        status = "FAALT" if errs else "OK"
+        print(f"[{status}] {f.name}")
+        for e in errs:
+            print(f"   ✗ {e}")
+        for w in warns:
+            print(f"   ! {w}")
+        failed += bool(errs)
+    print(f"\n{len(files) - failed}/{len(files)} geslaagd")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,252 @@
+[
+  {
+    "number": 1,
+    "title": "De Nederlandse samenleving",
+    "video": {
+      "youtube": "wLMKSTnLd1g",
+      "title": "Nederlands grootste problemen, uitgelegd door de beste boeken | Uitgelezen S1"
+    },
+    "accent": "#8a5f12",
+    "intro": "Acht vraagstukken waar Nederland nu mee worstelt, elk uitgelegd door één boek dat verder kijkt dan het nieuws.",
+    "start": "2027-01-18",
+    "episodes": [
+      {
+        "n": 1,
+        "title": "De Nederlandse wooncrisis",
+        "category": "Wonen",
+        "motif": "fire",
+        "tone": "#6b5f52",
+        "question": "Waarom lukt het Nederland niet om genoeg huizen te bouwen? Over regels, procedures en wat er nodig is om weer te kunnen bouwen.",
+        "book": {
+          "title": "Abundance",
+          "author": "Ezra Klein en Derek Thompson",
+          "year": 2025
+        },
+        "pillar": "samenleving"
+      },
+      {
+        "n": 2,
+        "title": "Neonazi's, de manosfeer en duursporten: wat hebben ze gemeen?",
+        "category": "Zingeving",
+        "motif": "dots",
+        "tone": "#4a5754",
+        "question": "Wat zoeken mensen in extreme groepen en extreme uitdagingen? Over de behoefte aan betekenis, gemeenschap en richting.",
+        "book": {
+          "title": "Build the Life You Want",
+          "author": "Arthur C. Brooks en Oprah Winfrey",
+          "year": 2023
+        },
+        "pillar": "samenleving"
+      },
+      {
+        "n": 3,
+        "title": "Leven op cijfers",
+        "category": "Meetcultuur",
+        "motif": "bars",
+        "tone": "#958a73",
+        "light": true,
+        "question": "Stappen, likes, cijfers en targets: wat gebeurt er als we ons leven laten sturen door scores die iemand anders heeft bedacht?",
+        "book": {
+          "title": "The Score",
+          "author": "C. Thi Nguyen",
+          "year": 2026
+        },
+        "pillar": "werk-gewoontes"
+      },
+      {
+        "n": 4,
+        "title": "Het eenzame land",
+        "category": "Eenzaamheid",
+        "motif": "lane",
+        "tone": "#4f5160",
+        "question": "Waarom voelen zoveel Nederlanders zich eenzaam, juist nu we altijd online verbonden zijn?",
+        "book": {
+          "title": "The Lonely Century",
+          "author": "Noreena Hertz",
+          "year": 2020
+        },
+        "pillar": "mentaal-welzijn"
+      },
+      {
+        "n": 5,
+        "title": "De diplomakloof",
+        "category": "Kansengelijkheid",
+        "motif": "spiral",
+        "tone": "#6e655d",
+        "question": "Wat doet het met een samenleving als je diploma bepaalt hoeveel je meetelt? Over prestatiedruk en de kloof tussen hoog- en laagopgeleid.",
+        "book": {
+          "title": "The Tyranny of Merit",
+          "author": "Michael J. Sandel",
+          "year": 2020
+        },
+        "pillar": "samenleving"
+      },
+      {
+        "n": 6,
+        "title": "Geweld tegen de politie",
+        "category": "Polarisatie",
+        "motif": "divide",
+        "tone": "#978d7a",
+        "light": true,
+        "question": "Waarom raken boa's, agenten en hulpverleners steeds vaker het doelwit? Over wij-zij-denken en hoe verharding ontstaat.",
+        "book": {
+          "title": "Polarisatie",
+          "author": "Bart Brandsma",
+          "year": 2016
+        },
+        "pillar": "samenleving"
+      },
+      {
+        "n": 7,
+        "title": "Waar is onze aandacht gebleven?",
+        "category": "Aandacht",
+        "motif": "eye",
+        "tone": "#3f4a41",
+        "question": "Waarom lukt het steeds minder om je ergens lang op te concentreren, en wie heeft er belang bij dat dat zo blijft?",
+        "book": {
+          "title": "Stolen Focus",
+          "author": "Johann Hari",
+          "year": 2022
+        },
+        "pillar": "technologie-ai"
+      },
+      {
+        "n": 8,
+        "title": "Somberder dan nodig",
+        "category": "Vooruitgang",
+        "motif": "sunrise",
+        "tone": "#6c5e52",
+        "question": "Waarom schatten we Nederland en de wereld vaak somberder in dan de cijfers laten zien, en hoe kijk je feitelijker naar het nieuws?",
+        "book": {
+          "title": "Factfulness",
+          "author": "Hans Rosling, met Ola Rosling en Anna Rosling Rönnlund",
+          "year": 2018
+        },
+        "pillar": "samenleving"
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "title": "Mentaal welzijn",
+    "accent": "#9a4a26",
+    "intro": "Acht boeken over hoe je richting, rust en betekenis vindt in je eigen leven.",
+    "start": "2027-04-12",
+    "episodes": [
+      {
+        "n": 1,
+        "title": "Ontwerp je eigen leven",
+        "category": "Levensontwerp",
+        "motif": "paths",
+        "tone": "#5d6b62",
+        "question": "Wat als je je leven benadert zoals een ontwerper een probleem: nieuwsgierig, met prototypes en zonder één juist antwoord?",
+        "book": {
+          "title": "Designing Your Life",
+          "author": "Bill Burnett en Dave Evans",
+          "year": 2016
+        },
+        "pillar": "werk-gewoontes"
+      },
+      {
+        "n": 2,
+        "title": "De kwartlevenscrisis",
+        "category": "Identiteit",
+        "motif": "compass",
+        "tone": "#7a6450",
+        "question": "Waarom voelen zoveel twintigers en dertigers zich verloren, en wat kun je met die onrust?",
+        "book": {
+          "title": "Quarterlife",
+          "author": "Satya Doyle Byock",
+          "year": 2022
+        },
+        "pillar": "mentaal-welzijn"
+      },
+      {
+        "n": 3,
+        "title": "Wat een goed leven maakt",
+        "category": "Geluk",
+        "motif": "blocks",
+        "tone": "#a8987d",
+        "light": true,
+        "question": "Wat ruim tachtig jaar onderzoek naar levens laat zien over wat ons echt gelukkig maakt: vooral onze relaties.",
+        "book": {
+          "title": "The Good Life",
+          "author": "Robert Waldinger en Marc Schulz",
+          "year": 2023
+        },
+        "pillar": "mentaal-welzijn"
+      },
+      {
+        "n": 4,
+        "title": "Op zoek naar zin",
+        "category": "Zingeving",
+        "motif": "flame",
+        "tone": "#3f4540",
+        "question": "Wat houdt een mens overeind als bijna alles wegvalt? Over betekenis als bron van veerkracht.",
+        "book": {
+          "title": "De zin van het bestaan",
+          "author": "Viktor E. Frankl",
+          "year": 1946
+        },
+        "pillar": "mentaal-welzijn"
+      },
+      {
+        "n": 5,
+        "title": "De kracht van kleine gewoontes",
+        "category": "Gedrag",
+        "motif": "habits",
+        "tone": "#566256",
+        "question": "Hoe kleine dagelijkse veranderingen zich opstapelen tot grote resultaten.",
+        "book": {
+          "title": "Atomic Habits",
+          "author": "James Clear",
+          "year": 2018
+        },
+        "pillar": "werk-gewoontes"
+      },
+      {
+        "n": 6,
+        "title": "Verloren verbindingen",
+        "category": "Mentale gezondheid",
+        "motif": "threads",
+        "tone": "#6a5a5a",
+        "question": "Wat als somberheid niet alleen in je hoofd zit, maar ook in hoe we met elkaar en onze omgeving leven?",
+        "book": {
+          "title": "Lost Connections",
+          "author": "Johann Hari",
+          "year": 2018
+        },
+        "pillar": "mentaal-welzijn"
+      },
+      {
+        "n": 7,
+        "title": "Vierduizend weken",
+        "category": "Tijd",
+        "motif": "weeks",
+        "tone": "#857661",
+        "light": true,
+        "question": "Een gemiddeld leven duurt zo'n vierduizend weken. Wat verandert er als je dat echt accepteert?",
+        "book": {
+          "title": "Four Thousand Weeks",
+          "author": "Oliver Burkeman",
+          "year": 2021
+        },
+        "pillar": "werk-gewoontes"
+      },
+      {
+        "n": 8,
+        "title": "Te veel van het goede",
+        "category": "Balans",
+        "motif": "scale",
+        "tone": "#5b5048",
+        "question": "Waarom een wereld vol prikkels ons onrustig maakt, en hoe je de balans terugvindt.",
+        "book": {
+          "title": "Dopamine Nation",
+          "author": "Anna Lembke",
+          "year": 2021
+        },
+        "pillar": "technologie-ai"
+      }
+    ]
+  }
+]

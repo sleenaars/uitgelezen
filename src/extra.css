@@ -1,0 +1,36 @@
+/* ---------- Uitgelegd (artikelen, overzicht, thema's) ---------- */
+.uitleg{max-width:760px;padding-bottom:96px}
+.uitleg-head{padding:28px 0 8px;display:flex;flex-direction:column;gap:10px}
+.uitleg-head h1{margin:0;font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.1;letter-spacing:-.01em}
+.uitleg-date{margin:0;font-size:13px;color:var(--ink-3)}
+.uitleg-video{margin:20px 0 8px}
+.uitleg-body{font-family:var(--serif);font-size:19px;line-height:1.7;color:var(--ink)}
+.uitleg-body h2{font-size:27px;line-height:1.25;font-weight:600;margin:40px 0 12px}
+.uitleg-body h3{font-size:21px;margin:28px 0 8px}
+.uitleg-body p{margin:0 0 18px}
+.uitleg-body ul,.uitleg-body ol{margin:0 0 18px;padding-left:22px}
+.uitleg-body li{margin:0 0 6px}
+.uitleg-body a{color:var(--ochre-dark,#6f4c0e);text-decoration:underline;text-underline-offset:3px}
+.uitleg-body blockquote{margin:24px 0;padding:4px 0 4px 20px;border-left:2px solid var(--gold,#d6982a);font-style:italic;color:var(--ink-2)}
+.uitleg-body table{border-collapse:collapse;width:100%;margin:0 0 20px;font-family:var(--sans);font-size:15px}
+.uitleg-body th,.uitleg-body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.uitleg-note{margin:28px 0;padding:16px 18px;background:var(--paper-2);border-radius:4px;font-size:15px;color:var(--ink-2)}
+.uitleg-faq,.uitleg-sources,.uitleg-related{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.uitleg-faq h2,.uitleg-sources h2,.uitleg-related h2{margin:0 0 14px;font-family:var(--serif);font-weight:400;font-size:26px}
+.uitleg-faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.uitleg-faq summary{cursor:pointer;font-weight:500}
+.uitleg-faq details p{margin:10px 0 0;color:var(--ink-2)}
+.uitleg-sources ol{margin:0;padding-left:20px;font-size:15px;color:var(--ink-2)}
+.uitleg-sources li{margin:0 0 6px}
+.uitleg-sources a,.uitleg-related a,.thema-eps a{text-decoration:underline;text-underline-offset:3px}
+.uitleg-related ul,.thema-eps{margin:0;padding-left:20px}
+.uitleg-list{list-style:none;margin:0;padding:0;max-width:760px}
+.uitleg-card{display:flex;flex-direction:column;gap:6px;padding:24px 0;border-bottom:1px solid var(--line)}
+.uitleg-card:hover .card-title{color:var(--forest-2)}
+.thema-links{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.thema-links a{display:inline-flex;min-height:36px;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.thema-links a:hover{background:var(--card)}
+.thema-h{font-family:var(--serif);font-weight:400;font-size:26px;margin:32px 0 4px}
+.thema-empty{color:var(--ink-3);padding:24px 0}
+@media (max-width:760px){.uitleg-head h1{font-size:34px}.uitleg-body{font-size:18px}}
+.uitleg-body > p:first-child{font-size:21px;line-height:1.6;color:var(--ink-2)}

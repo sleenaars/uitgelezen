@@ -1,0 +1,45 @@
+{
+  "name": "Uitgelezen",
+  "url": "https://uit-gelezen.nl",
+  "tagline": "Een ander perspectief",
+  "description": "De beste boeken over hoe de wereld en jijzelf werken, vertaald naar Nederland. In video's van 15 tot 20 minuten en heldere uitleg.",
+  "sameAs": [],
+  "_sameAs_uitleg": "Vul hier de volledige URL's in van je YouTube-kanaal en andere profielen (Instagram, LinkedIn, TikTok). Belangrijk voor het merk 'Uitgelezen'.",
+  "author": {
+    "name": "",
+    "url": ""
+  },
+  "_author_uitleg": "Naam van de auteur (jij) voor Person-schema. Leeg = Uitgelezen als auteur.",
+  "pillars": [
+    {
+      "slug": "samenleving",
+      "name": "Samenleving",
+      "intro": "Wonen, zorg, migratie, polarisatie en onderwijs: de grote Nederlandse vraagstukken, uitgelegd met de beste boeken erover."
+    },
+    {
+      "slug": "mentaal-welzijn",
+      "name": "Mentaal welzijn",
+      "intro": "Burn-out, stress, eenzaamheid en schermtijd: wat de beste boeken zeggen over hoe je je beter voelt, vertaald naar het leven in Nederland."
+    },
+    {
+      "slug": "geld",
+      "name": "Geld & financiën",
+      "intro": "Beleggen, sparen, FIRE, hypotheek en pensioen: helder uitgelegd, nuchter en zonder hype."
+    },
+    {
+      "slug": "technologie-ai",
+      "name": "Technologie & AI",
+      "intro": "AI, sociale media en de manosfeer: hoe technologie ons denken en samenleven verandert."
+    },
+    {
+      "slug": "werk-gewoontes",
+      "name": "Werk & gewoontes",
+      "intro": "Productiviteit, gewoontes, tijd en zingeving in je werk: wat echt werkt, volgens de beste boeken."
+    }
+  ],
+  "types": {
+    "boek": "Boek uitgelegd",
+    "thema": "Thema uitgelegd",
+    "cijfers": "Cijfers uitgelegd"
+  }
+}
