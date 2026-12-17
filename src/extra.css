@@ -62,7 +62,7 @@
 .grafiek svg{width:100%;height:auto;display:block}
 .g-as{stroke:rgba(43,33,25,.25);stroke-width:1}.g-lijn{fill:none;stroke:#2b2119;stroke-width:2.5;stroke-linejoin:round}
 .g-vlak{fill:rgba(214,152,42,.16)}.g-punt{fill:#d6982a;stroke:#2b2119;stroke-width:1.2}
-.g-label{font-size:12px;fill:#6b6157}.g-waarde{font-size:14px;font-weight:600;fill:#2b2119}
+.g-label{font-size:17px;fill:#6b6157}.g-waarde{font-size:19px;font-weight:600;fill:#2b2119}
 .g-staaf{display:grid;gap:9px}
 .g-rij{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;align-items:center;gap:10px;font-size:14px}
 .g-naam{color:var(--ink)}.g-balk{height:14px;background:rgba(43,33,25,.06);border-radius:2px}

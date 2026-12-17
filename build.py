@@ -288,6 +288,14 @@ def fmt_date(d):
     return f"{d.day} {maanden[d.month - 1]} {d.year}"
 
 
+def src_date(v):
+    """Brondatum als '10 juli 2025' (accepteert date of 'YYYY-MM-DD')."""
+    try:
+        return fmt_date(v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v)))
+    except ValueError:
+        return str(v)
+
+
 def reading_time(md):
     return max(1, math.ceil(len(re.findall(r"\w+", md)) / 220))
 
@@ -317,7 +325,7 @@ def render_grafiek(spec, sources):
     src = ""
     if isinstance(spec.get("bron"), int) and 1 <= spec["bron"] <= len(sources):
         s = sources[spec["bron"] - 1]
-        src = f'Bron: <a href="{esc(s["url"])}" rel="noopener">{esc(s.get("publisher") or s["title"])}</a>' + (f', {esc(str(s["date"]))}' if s.get("date") else "")
+        src = f'Bron: <a href="{esc(s["url"])}" rel="noopener">{esc(s.get("publisher") or s["title"])}</a>' + (f', {esc(src_date(s["date"]))}' if s.get("date") else "")
     cap = (f'<figcaption><strong>{esc(spec.get("titel", ""))}</strong>'
            f'<span>{src}{" · " if src else ""}bewerking Uitgelezen</span></figcaption>')
     if kind == "tabel":
@@ -329,9 +337,12 @@ def render_grafiek(spec, sources):
     labels, vals = spec.get("labels", []), [float(v) for v in spec.get("waarden", [])]
     hi = max(vals + [0]) or 1
     if kind == "lijn":
-        W, H, L, R, T, B = 640, 300, 16, 16, 28, 40
+        W, H, L, R, T, B = 640, 300, 16, 16, 40, 44
         n = max(len(vals) - 1, 1)
-        lo = min(0, min(vals + [0]))
+        vmin = min(vals) if vals else 0
+        spread = (hi - vmin) or abs(hi) or 1
+        lo = 0 if vmin <= 0 or vmin < spread else vmin - spread * 0.8
+        hi = hi + spread * 0.25
         xs = [L + i * (W - L - R) / n for i in range(len(vals))]
         ys = [T + (H - T - B) * (1 - (v - lo) / ((hi - lo) or 1)) for v in vals]
         pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
@@ -339,11 +350,13 @@ def render_grafiek(spec, sources):
         step = max(1, len(labels) // 6)
         svg = (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(spec.get("titel", ""))}">'
                f'<line x1="{L}" y1="{H - B}" x2="{W - R}" y2="{H - B}" class="g-as"/>'
-               f'<polygon points="{area}" class="g-vlak"/><polyline points="{pts}" class="g-lijn"/>' +
+               f'<polygon points="{area}" class="g-vlak"/>' + (f'<text x="{L}" y="{H - B - 6}" class="g-label">as begint bij {fmt_num(round(lo, 1))}{esc(unit)}</text>' if lo else "") + f'<polyline points="{pts}" class="g-lijn"/>' +
                "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" class="g-punt"/>' for x, y in zip(xs, ys)) +
-               "".join(f'<text x="{xs[i]:.1f}" y="{H - B + 22}" text-anchor="middle" class="g-label">{esc(str(labels[i]))}</text>'
+               "".join(f'<text x="{xs[i]:.1f}" y="{H - B + 24}" text-anchor="{"start" if i == 0 else "end" if i == len(xs) - 1 else "middle"}" class="g-label">{esc(str(labels[i]))}</text>'
                        for i in range(0, len(labels), step) if i < len(xs)) +
-               (f'<text x="{xs[-1]:.1f}" y="{ys[-1] - 10:.1f}" text-anchor="end" class="g-waarde">{fmt_num(vals[-1])}{esc(unit)}</text>' if xs else "") +
+               "".join(f'<text x="{x:.1f}" y="{y - 12:.1f}" text-anchor="{"start" if i == 0 else "end" if i == len(xs) - 1 else "middle"}" '
+                       f'class="g-waarde">{fmt_num(v)}{esc(unit)}</text>'
+                       for i, (x, y, v) in enumerate(zip(xs, ys, vals)) if len(xs) <= 8 or i == len(xs) - 1) +
                "</svg>")
         return f'<figure class="grafiek">{svg}{cap}</figure>'
     bars = "".join(f'<div class="g-rij"><span class="g-naam">{esc(str(l))}</span><span class="g-balk"><i style="width:{max(v / hi * 100, 1.5):.1f}%"></i></span>'
@@ -412,7 +425,7 @@ def render_article(a, all_articles, episodes_by_pillar, chrome):
     if a.get("sources"):
         parts.append('<section class="uitleg-sources" aria-labelledby="src-h"><h2 id="src-h">Bronnen</h2><ol>' + "".join(
             f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["title"])}</a>, {esc(s.get("publisher", ""))}'
-            f'{", " + esc(s["date"]) if s.get("date") else ""}</li>' for s in a["sources"]) + '</ol></section>')
+            f'{", " + esc(src_date(s["date"])) if s.get("date") else ""}</li>' for s in a["sources"]) + '</ol></section>')
     related = [x for x in all_articles if x["pillar"] == a["pillar"] and x["slug"] != a["slug"]][:3]
     eps = episodes_by_pillar.get(a["pillar"], [])[:2]
     if related or eps:
