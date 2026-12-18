@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "15 5 * * *"   # elke ochtend: ingeplande artikelen en afleveringen gaan vanzelf live
+    # Elke ochtend gaan ingeplande artikelen en afleveringen vanzelf live.
+    # GitHub slaat geplande runs soms over; daarom drie momenten (UTC). Bouwen is idempotent.
+    - cron: "17 4 * * *"
+    - cron: "43 6 * * *"
+    - cron: "11 11 * * *"
   workflow_dispatch:
 
 permissions:
