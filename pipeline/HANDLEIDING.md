@@ -44,3 +44,7 @@ python -m playwright install chromium
 python pipeline/check.py --alles
 python build.py        # resultaat in _site/
 ```
+
+## Als iets niet live komt
+- Na een merge bouwt GitHub de site opnieuw (tab **Actions** → **Bouw en publiceer**). Merget Claude zelf via de API, dan start die run niet vanzelf: start hem dan met **Run workflow** of laat Claude dat doen.
+- Ingeplande stukken gaan elke ochtend vanzelf live (drie momenten per dag, voor het geval GitHub er een overslaat).
