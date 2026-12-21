@@ -25,7 +25,7 @@
       title_werk: "Hoe groot is het woningtekort in Nederland? De cijfers uitgelegd"
       bronnen_hint: [CBS, Ministerie van Volkshuisvesting, ABF Research]
       links: [/uitgelegd/abundance-samenvatting/, /thema/samenleving/, /uitgelegd/]
-      status: gepland
+      status: concept
     - date: 2027-01-08
       slug: beste-boeken-over-geld
       type: thema
@@ -35,7 +35,7 @@
       title_werk: "De beste boeken over geld en beleggen, vertaald naar Nederland"
       ymyl: true
       links: [/thema/geld-economie/, /uitgelegd/, /over/]
-      status: gepland
+      status: concept
 
 - week: 2027-W02
   items:
