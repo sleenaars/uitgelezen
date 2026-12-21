@@ -4,6 +4,38 @@
 # Zoekvolumes zijn (nog) niet bekend: we gebruiken gratis bronnen (Google-suggesties,
 # 'Mensen vragen ook', Google Trends). De wekelijkse taak vult en herijkt deze lijst.
 
+- week: 2026-W53   # extra week op verzoek van Sander (21-12-2026), zodat er tussen kerst en 6 januari iets verschijnt
+  items:
+    - date: 2026-12-28
+      slug: beste-non-fictieboeken-2026
+      type: thema
+      pillar: samenleving
+      keyword: beste non-fictieboeken 2026
+      intent: commercieel-informatief (lijstje, actueel)
+      title_werk: "De beste non-fictieboeken van 2026, volgens de Financial Times en andere kenners"
+      links: [/thema/samenleving/, /uitgelegd/abundance-samenvatting/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
+      status: concept
+    - date: 2026-12-30
+      slug: debt-david-graeber-samenvatting
+      type: boek
+      pillar: geld-economie
+      keyword: debt david graeber samenvatting
+      intent: informatief (boek begrijpen zonder het te lezen)
+      title_werk: "Debt van David Graeber: samenvatting en waarom het een van de beste boeken over geld is"
+      book: {title: "Debt: The First 5,000 Years", author: David Graeber, year: 2011}
+      links: [/thema/geld-economie/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/, /over/]
+      status: concept
+    - date: 2027-01-01
+      slug: stappen-tellen-gezondheid
+      type: thema
+      pillar: mentale-gezondheid
+      keyword: stappen tellen gezond
+      intent: informatief (helpt een stappenteller of sporthorloge, en wanneer niet?)
+      title_werk: "Is elke dag je stappen tellen gezond? Wat wetenschappers zeggen over stappentellers en sporthorloges"
+      ymyl: true
+      links: [/thema/mentale-gezondheid/, /thema/technologie-ai/, /uitgelegd/]
+      status: concept
+
 - week: 2027-W01
   items:
     - date: 2027-01-04
