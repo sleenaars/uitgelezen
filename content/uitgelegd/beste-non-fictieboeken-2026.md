@@ -22,11 +22,6 @@ sources:
   - {title: "DeepMind Book Wins FT Prize, Third AI Winner in a Row", publisher: "FourWeekMBA", url: "https://fourweekmba.com/ai-deepmind-book-wins-ft-prize-third-ai-winner-in-a-row/", date: "2026-12-04"}
   - {title: "Carl Wilkinson: Financial Times: Best Literary Nonfiction of 2026", publisher: "Year-End Lists", url: "https://www.yearendlists.com/2026/carl-wilkinson-best-literary-nonfiction-of-2026", date: "2026-11-17"}
   - {title: "Best books of 2026: Were these books on your reading list?", publisher: "WSB-TV (Cox Media Group)", url: "https://www.wsbtv.com/news/trending/best-books-2026-were-these-books-your-reading-list/SF2SFDGS2NFIHJGPAYHVW5UYYM/", date: "2026-12-02"}
-claims:
-  - zin: "De winnaar krijgt 50.000 pond."
-    cijfer: "50.000"
-    bron: 1
-    bewijs: "As the winner, Edmund Richardson will receive £50,000."
 beeld: {motif: dots, tone: "#6b5f52"}
 social:
   linkedin: "Wat waren de beste non-fictieboeken van 2026? We legden de jaarlijsten van de Financial Times, de New York Times en de Baillie Gifford Prize naast elkaar.\n\nTwee winnaars springen eruit. Sebastian Mallaby won de FT-prijs voor het zakenboek van het jaar met The Infinity Machine, over DeepMind en de jacht op superintelligentie. Edmund Richardson won de Baillie Gifford Prize met een biografie van Alexander de Grote.\n\nOpvallend: een handvol boeken staat op meerdere lijsten tegelijk, van Patrick Radden Keefe's London Falling tot Anand Gopal's verslag van een revolutie in Syrië.\n\nIn ons stuk lees je per boek waar het over gaat, voor wie het is en wat je eraan hebt als Nederlandse lezer.\n\nuit-gelezen.nl/uitgelegd/beste-non-fictieboeken-2026/"
@@ -76,7 +71,7 @@ Op dezelfde shortlist stonden ook boeken over AI in oorlogsvoering, over gaswinn
 
 Edmund Richardson schreef een biografie van Alexander de Grote, van zijn begin als jonge koning op een wankele troon tot zijn dood in Babylon. Hij gebruikte daarvoor nieuwe vertalingen van bronnen in een reeks oude talen en recente archeologische vondsten.
 
-De jury koos het boek op 4 november in Londen als winnaar van de Baillie Gifford Prize. De winnaar krijgt 50.000 pond. Het is de eerste keer dat een boek over de oudheid deze prijs wint.
+De jury koos het boek op 4 november in Londen als winnaar van de Baillie Gifford Prize. Het is de eerste keer dat een boek over de oudheid deze prijs wint.
 
 **Voor wie:** liefhebbers van geschiedenis die een bekend verhaal met nieuwe ogen willen lezen.
 
