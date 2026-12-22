@@ -812,6 +812,30 @@ app.addEventListener('click', function(e){
   b.remove();
 });
 
+/* ---------- seizoensvideo: ondertiteling bij de start uit ----------
+   YouTube zet cc vanzelf aan als een video zonder geluid start; daar is geen URL-parameter voor.
+   We zetten cc alleen in de eerste seconden uit, zodat de cc-knop daarna gewoon van de kijker is. */
+(function(){
+  var YT = 'https://www.youtube-nocookie.com';
+  function send(f, msg){ f.contentWindow.postMessage(JSON.stringify(msg), YT); }
+  function cmd(f, fn, args){ send(f, { event:'command', func:fn, args:args }); }
+  function players(){ return Array.prototype.slice.call(document.querySelectorAll('iframe[id^="sv-"]')); }
+  window.addEventListener('message', function(e){
+    if (e.origin !== YT) return;
+    var f = players().filter(function(x){ return x.contentWindow === e.source; })[0]; if (!f || f.ccDone) return;
+    var d; try { d = JSON.parse(e.data); } catch (err) { return; }
+    if (!f.ccHeard) { f.ccHeard = true; cmd(f, 'addEventListener', ['onApiChange']); cmd(f, 'addEventListener', ['onStateChange']); }
+    var state = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
+    if (state === 1 && !f.ccTimer) f.ccTimer = setTimeout(function(){ f.ccDone = true; }, 3000);
+    if (state === 1 || state === 3 || d.event === 'onApiChange') cmd(f, 'setOption', ['captions', 'track', {}]);
+  });
+  var tries = 0, t = setInterval(function(){
+    var wait = players().filter(function(f){ return !f.ccHeard; });
+    wait.forEach(function(f){ try { send(f, { event:'listening', id:f.id, channel:'widget' }); } catch (err) {} });
+    if (!wait.length || ++tries > 240) clearInterval(t);
+  }, 250);
+})();
+
 /* ---------- seasons in-/uitklappen ---------- */
 function restoreSeasonState(){
   document.querySelectorAll('[data-season-toggle]').forEach(function(b){
