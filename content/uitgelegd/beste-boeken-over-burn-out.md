@@ -13,7 +13,7 @@ faq:
   - q: "Helpt een boek tegen burn-out?"
     a: "Een boek kan helpen om te begrijpen wat er met je gebeurt en welke gewoonten herstel ondersteunen. Het vervangt geen hulp. Heb je langer last van uitputting, praat dan met je huisarts of bedrijfsarts."
   - q: "Hoeveel werknemers hebben burn-outklachten in Nederland?"
-    a: "Volgens het CBS voelde in 2025 ongeveer een op de vijf werknemers zich enkele keren per maand of vaker psychisch vermoeid door het werk. Bij vrouwen ligt dat aandeel hoger dan bij mannen."
+    a: "Volgens het CBS was in 2025 ongeveer een op de vijf werknemers geregeld mentaal uitgeput door het werk. Bij vrouwen ligt dat aandeel hoger dan bij mannen."
   - q: "Wat is het verschil tussen stress en burn-out?"
     a: "Stress is een normale reactie van je lichaam op druk. Bij burn-out duurt die druk zo lang dat je uitgeput raakt en niet meer goed herstelt. Burn-outklachten worden in Nederland gemeten met vragen over psychische vermoeidheid door het werk."
 sources:
@@ -25,7 +25,7 @@ sources:
   - {title: "The Burnout Society", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/The_Burnout_Society", date: "2026-11-30"}
   - {title: "Müdigkeitsgesellschaft", publisher: "Matthes & Seitz Berlin", url: "https://www.matthes-seitz-berlin.de/book/muedigkeitsgesellschaft.html", date: "2010-10-04"}
 claims:
-  - zin: "In 2025 voelde 21 procent van de werknemers zich enkele keren per maand of vaker psychisch vermoeid door het werk, meldt het CBS."
+  - zin: "Volgens het CBS was in 2025 zo'n 21 procent van de werknemers minstens een paar keer per maand mentaal uitgeput door hun baan."
     cijfer: "21 procent"
     bron: 1
     bewijs: "In 2025 voelde 21 procent van de werknemers zich enkele keren per maand of vaker psychisch vermoeid door het werk."
@@ -50,7 +50,7 @@ De beste boeken over burn-out zijn Burnout van Emily en Amelia Nagoski, Why Zebr
 
 ## Hoe groot is burn-out in Nederland?
 
-Burn-outklachten zijn in Nederland geen randverschijnsel. In 2025 voelde 21 procent van de werknemers zich enkele keren per maand of vaker psychisch vermoeid door het werk, meldt het CBS. Dat aandeel is hoger dan tien jaar eerder. Bij vrouwelijke werknemers ging het om 24 procent.
+Burn-outklachten zijn in Nederland geen randverschijnsel. Volgens het CBS was in 2025 zo'n 21 procent van de werknemers minstens een paar keer per maand mentaal uitgeput door hun baan. Dat aandeel is hoger dan tien jaar eerder. Bij vrouwelijke werknemers ging het om 24 procent.
 
 Het RIVM gebruikt voor zulke cijfers een vaste maat. Werknemers beantwoorden vijf uitspraken over vermoeidheid door hun werk. Wie daar gemiddeld enkele keren per maand of vaker mee instemt, telt als iemand met burn-outklachten.
 
