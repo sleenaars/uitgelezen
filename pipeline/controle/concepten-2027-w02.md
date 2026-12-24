@@ -1,4 +1,4 @@
-# Controle 2026-12-24 08:53 UTC
+# Controle 2026-12-24 08:54 UTC
 
 ## Kwaliteitspoorten
 ```
@@ -11,8 +11,7 @@
 
 # Bronnencheck
 
-## ❌ beste-boeken-over-burn-out.md
-- ✗ letterlijke overname (12+ woorden) uit https://www.cbs.nl/nl-nl/nieuws/2026/46/1-op-5-werknemers-psychisch-vermoeid-door-werk-meer-dan-tien-jaar-geleden: "in 2025 voelde 21 procent van de werknemers zich enkele keren per…". Herschrijf in eigen woorden.
+## ✅ beste-boeken-over-burn-out.md
 - ✓ claim 1 ('21 procent'): klopt met https://www.cbs.nl/nl-nl/nieuws/2026/46/1-op-5-werknemers-psychisch-vermoeid-door-werk-meer-dan-tien-jaar-geleden
 - ✓ claim 2 ('24 procent'): klopt met https://www.cbs.nl/nl-nl/nieuws/2026/46/1-op-5-werknemers-psychisch-vermoeid-door-werk-meer-dan-tien-jaar-geleden
 
@@ -27,4 +26,4 @@
 - ✓ claim 1 ('800'): klopt met https://nos.nl/l/2613655
 - ✓ claim 2 ('40 procent'): klopt met https://nos.nl/l/2613655
 
-**2/3 artikelen zonder fouten.**
+**3/3 artikelen zonder fouten.**
