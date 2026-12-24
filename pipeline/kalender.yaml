@@ -80,7 +80,7 @@
       title_werk: "Build the Life You Want (Arthur Brooks): samenvatting en de lessen voor jou"
       book: {title: Build the Life You Want, author: Arthur C. Brooks en Oprah Winfrey, year: 2023}
       links: [/thema/mentale-gezondheid/, /uitgelegd/, /over/]
-      status: gepland
+      status: concept
     - date: 2027-01-13
       slug: manosfeer-uitgelegd
       type: thema
@@ -89,7 +89,7 @@
       intent: informatief (wat is het, waarom trekt het jongens aan?)
       title_werk: "Wat is de manosfeer, en waarom spreekt die jonge mannen aan?"
       links: [/thema/technologie-ai/, /uitgelegd/build-the-life-you-want-samenvatting/, /uitgelegd/]
-      status: gepland
+      status: concept
     - date: 2027-01-15
       slug: beste-boeken-over-burn-out
       type: thema
@@ -99,7 +99,7 @@
       title_werk: "De beste boeken over burn-out en stress (en wat je eraan hebt)"
       ymyl: true
       links: [/thema/mentale-gezondheid/, /uitgelegd/, /over/]
-      status: gepland
+      status: concept
 
 - week: 2027-W03   # aflevering 1 (wooncrisis) gaat live op ma 18 januari
   items:
