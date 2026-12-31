@@ -108,7 +108,7 @@ Die regels gaan veranderen. Het kabinet wil uiterlijk per 1 januari 2029 oversta
 
 FIRE vraagt om een inkomen dat ruimte laat om veel opzij te zetten. Dat lukt niet iedereen, en dat is geen persoonlijk falen. Woonlasten, zorg voor anderen en een laag inkomen maken flink sparen soms gewoon onmogelijk.
 
-Toch laat de AFM zien dat er veel onbenutte ruimte is. Volgens de toezichthouder heeft een op de drie Nederlandse huishoudens wel de financiële ruimte om te beleggen. Volgens de AFM bouwen zo'n 800.000 huishoudens mogelijk te weinig pensioen op. Bij die groep zou beleggen kunnen helpen. Weinig kennis en angst om geld te verliezen zijn de redenen die mensen het vaakst noemen.
+Toch laat de AFM zien dat er veel onbenutte ruimte is. De toezichthouder schat dat een derde van de huishoudens hier genoeg geld achter de hand heeft om een deel ervan te beleggen. Volgens de AFM bouwen zo'n 800.000 huishoudens mogelijk te weinig pensioen op. Bij die groep zou beleggen kunnen helpen. Weinig kennis en angst om geld te verliezen zijn de redenen die mensen het vaakst noemen.
 
 Beleggen brengt altijd risico mee. Je kunt geld verliezen, zeker op korte termijn. Daarom is een buffer op een spaarrekening voor onverwachte uitgaven de eerste stap, nog vóór je aan beleggen denkt.
 
