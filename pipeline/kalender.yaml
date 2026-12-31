@@ -14,7 +14,7 @@
       intent: commercieel-informatief (lijstje, actueel)
       title_werk: "De beste non-fictieboeken van 2026, volgens de Financial Times en andere kenners"
       links: [/thema/samenleving/, /uitgelegd/abundance-samenvatting/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
-      status: concept
+      status: gepubliceerd
     - date: 2026-12-30
       slug: debt-david-graeber-samenvatting
       type: boek
@@ -24,7 +24,7 @@
       title_werk: "Debt van David Graeber: samenvatting en waarom het een van de beste boeken over geld is"
       book: {title: "Debt: The First 5,000 Years", author: David Graeber, year: 2011}
       links: [/thema/geld-economie/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/, /over/]
-      status: concept
+      status: gepubliceerd
     - date: 2027-01-01
       slug: stappen-tellen-gezondheid
       type: thema
@@ -112,7 +112,7 @@
       title_werk: "The Score van C. Thi Nguyen: waarom cijfers ons leven gaan sturen"
       book: {title: The Score, author: C. Thi Nguyen, year: 2026}
       links: [/thema/productiviteit-gewoontes/, /uitgelegd/, /over/]
-      status: gepland
+      status: concept
     - date: 2027-01-20
       slug: fire-beweging-nederland
       type: thema
@@ -122,7 +122,7 @@
       title_werk: "FIRE in Nederland: hoe werkt vroeg financieel onafhankelijk worden hier?"
       ymyl: true
       links: [/thema/geld-economie/, /uitgelegd/beste-boeken-over-geld/, /uitgelegd/]
-      status: gepland
+      status: concept
     - date: 2027-01-22
       slug: beste-boeken-over-eenzaamheid
       type: thema
@@ -132,7 +132,7 @@
       title_werk: "De beste boeken over eenzaamheid, en wat ze zeggen over Nederland"
       ymyl: true
       links: [/thema/mentale-gezondheid/, /uitgelegd/beste-boeken-over-burn-out/, /uitgelegd/]
-      status: gepland
+      status: concept
 
 - week: 2027-W04
   items:
