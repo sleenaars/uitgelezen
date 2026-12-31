@@ -1,4 +1,4 @@
-# Controle 2026-12-31 08:52 UTC
+# Controle 2026-12-31 08:53 UTC
 
 ## Kwaliteitspoorten
 ```
@@ -16,8 +16,7 @@
 - ✓ claim 2 ('30 procent'): klopt met https://www.cbs.nl/nl-nl/nieuws/2026/38/1-op-de-10-mensen-voelt-zich-sterk-eenzaam-al-5-jaar-stabiel
 - ✓ claim 3 ('23 procent'): klopt met https://www.cbs.nl/nl-nl/nieuws/2026/38/1-op-de-10-mensen-voelt-zich-sterk-eenzaam-al-5-jaar-stabiel
 
-## ❌ fire-beweging-nederland.md
-- ✗ letterlijke overname (12+ woorden) uit https://nos.nl/l/2612660: "heeft een op de drie nederlandse huishoudens wel de financiële ruimte om…". Herschrijf in eigen woorden.
+## ✅ fire-beweging-nederland.md
 - ✓ claim 1 ('4%'): klopt met https://www.consumentenbond.nl/pensioen/fire
 - ✓ claim 2 ('25'): klopt met https://www.consumentenbond.nl/pensioen/fire
 - ✓ claim 3 ('30.000'): klopt met https://www.consumentenbond.nl/pensioen/fire
@@ -28,4 +27,4 @@
 
 ## ✅ the-score-nguyen-samenvatting.md
 
-**2/3 artikelen zonder fouten.**
+**3/3 artikelen zonder fouten.**
